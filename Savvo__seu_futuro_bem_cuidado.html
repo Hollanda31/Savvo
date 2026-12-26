@@ -352,7 +352,7 @@ body::before,body::after{opacity:.28}
 <section id="sJogo"><h2 id="nivel"></h2><div class="bar"><i id="xpbar"></i></div><p id="xptxt"></p><div id="medalhas"></div></section>
 <section id="sPotes"><h2>Meus cofrinhos</h2><form id="fpote"><input id="pn" placeholder="Nome do cofrinho" maxlength="30" required><input id="pa" type="number" min="1" step="0.01" placeholder="Objetivo (R$)" required><button>Criar cofrinho</button></form><div id="potes"></div><p id="potemsg" role="status"></p></section>
 <section id="sHist"><h2>Histórico completo</h2><details><summary>Filtros</summary><select id="ht" aria-label="Tipo"><option value="">Todos os tipos</option><option value="g">Gastos</option><option value="e">Entradas</option><option value="gu">Cofrinhos</option></select><select id="hc" aria-label="Categoria"></select><label>De<input id="hd" type="date"></label><label>Até<input id="ha" type="date"></label><input id="hmin" type="number" placeholder="Valor mínimo"><input id="hmax" type="number" placeholder="Valor máximo"></details><p id="htot"></p><div id="hist"></div><button type="button" class="sec" id="hmais">Mostrar mais</button></section>
-<section id="sPerfil"><h2>Meu perfil</h2><div id="fotog" class="avatar"></div><label>Foto de perfil<input id="pfoto" type="file" accept="image/*"></label><label>Nome de usuário<input id="pnome" maxlength="30"></label><label>Data de nascimento<input id="pnasc" type="date"></label><p id="pidade"></p><button type="button" id="psalva">Salvar perfil</button><button type="button" class="sec" id="ptira">Remover foto</button><p id="pmsg" role="status"></p></section>
+<section id="sPerfil"><h2>Meu perfil</h2><div id="fotog" class="avatar"></div><label>Foto de perfil<input id="pfoto" type="file" accept="image/*"></label><label>Nome de usuário<input id="pnome" maxlength="30"></label><label>Data de nascimento<input id="pnasc" type="date"></label><p id="pidade"></p><button type="button" id="psalva">Salvar perfil</button><button type="button" class="sec" id="ptira">Remover foto</button><p id="pmsg" role="status"></p><h3>Recomeçar do zero</h3><p>Apaga gastos, entradas, metas, cofrinhos e o restante. Seu perfil é mantido. Não dá para desfazer.</p><button type="button" class="sec" id="zerar">Segure para apagar tudo</button></section>
 </div>
 </main>
 <script>
@@ -1038,6 +1038,14 @@ document.addEventListener("click",e=>{if(!$("menu").hidden&&!$("menu").contains(
 document.addEventListener("keydown",e=>{if(e.key==="Escape")fechar()});
 $("sair").addEventListener("click",()=>ir(0));
 ir(0);
+segurar($("zerar"),()=>{
+  const k=Object.keys(db).find(x=>db[x]===user);if(!k)return;
+  const manter=["h","nome","nasc","foto","sexo","v","sujo"];
+  for(const x in user)if(!manter.includes(x))delete user[x];
+  Object.assign(user,{renda:0,g:[],e:[],metas:null,sn:"",sv:0});
+  delete db["copia_"+k];
+  entrar(k);ir(4);preenche();$("pmsg").textContent="Tudo apagado. Seu perfil foi mantido.";
+});
 if(db.lembrar&&db[db.lembrar])entrar(db.lembrar);else retomarGoogle();
 </script>
 </body>
