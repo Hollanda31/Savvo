@@ -1729,14 +1729,15 @@ const abre=document.createElement('button');abre.type='button';abre.id='gavbtn';
 document.querySelector('#app>.row').prepend(abre);
 const gav=document.createElement('div');gav.id='gav';const nav=document.createElement('nav');nav.setAttribute('aria-label','Todas as funções');gav.append(nav);document.body.append(gav);
 function fecha(){gav.classList.remove('aberta');abre.setAttribute('aria-expanded','false')}
-function botao(texto,acao){const b=document.createElement('button');b.type='button';b.className='sec';b.textContent=texto;b.onclick=acao;nav.append(b)}
+function botao(texto,acao,onde=nav){const b=document.createElement('button');b.type='button';b.className='sec';b.textContent=texto;b.onclick=acao;onde.append(b)}
+function b_ativo(){return [...document.querySelectorAll('#menu button')].findIndex(b=>b.classList.contains('ativo'))}
 function monta(){
   nav.textContent='';botao('✕ Fechar',fecha);
   PAGINAS.forEach((p,i)=>{
-    const h=document.createElement('h3');h.textContent=p[0];nav.append(h);
+    const d=document.createElement('details'),h=document.createElement('summary');d.name='gav';d.open=b_ativo()===i;h.textContent=p[0];d.append(h);nav.append(d);
     [...secs].filter((sec,j)=>p[1].includes(j)).sort((a,b)=>a.compareDocumentPosition(b)&4?-1:1).forEach(sec=>{
       const t=sec.querySelector('h2');if(!t||sec.classList.contains('maior'))return;
-      botao(sec.id==='sJogo'?'Meu nível':t.textContent.trim(),()=>{fecha();ir(i);if(i===4)preenche();setTimeout(()=>sec.scrollIntoView({behavior:'smooth'}),50)});
+      botao(sec.id==='sJogo'?'Meu nível':t.textContent.trim(),()=>{fecha();ir(i);if(i===4)preenche();setTimeout(()=>sec.scrollIntoView({behavior:'smooth'}),50)},d);
     });
   });
 }
@@ -1777,11 +1778,8 @@ html body *{text-shadow:none!important;box-shadow:none!important;-webkit-backdro
 html body main section,html body .destaque,html body .grade div,html body .rec li,html body .passos li,html body .info figure{background:#1e1040!important;border:0!important}
 .explica{background:none!important;border:0!important;padding:0!important}
 html body button:not(.gbtn),html body details>summary,html body #login details>summary{background:#000!important;border:0!important;border-radius:10px!important;font-weight:600}
-html body #menu,html body #menu[hidden]{background:#000!important;border:0!important;border-top:1px solid #3b2070!important;border-radius:0!important;left:0;right:0;bottom:0;max-width:none;padding-bottom:env(safe-area-inset-bottom,0px)!important}
-#marcador,#menu svg,#menu button::after,#gavbtn::after{display:none!important}
+#menu svg,#menu button::after,#gavbtn::after{display:none!important}
 html body #menu button,html body #menu button.ativo,html body #gav nav button,html body #gavbtn,html body #abas button,html body #ver{background:transparent!important;border:0!important;border-radius:0!important}
-html body #menu button{min-height:52px;opacity:.6}
-html body #menu button.ativo{opacity:1;text-decoration:underline 2px #5227FF;text-underline-offset:6px}
 #menu button b{font-size:.8rem!important}
 #gav nav button{padding:8px 4px!important;margin:0!important}
 html body button:focus-visible,html body summary:focus-visible{outline:2px solid #fff!important}
@@ -1792,6 +1790,19 @@ html body #login>section{background:linear-gradient(145deg,rgba(255,255,255,.16)
   -webkit-backdrop-filter:blur(22px) saturate(160%)!important;backdrop-filter:blur(22px) saturate(160%)!important;
   border:1px solid rgba(255,255,255,.28)!important;border-radius:24px!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 16px 40px rgba(0,0,0,.45)!important}
+</style>
+<!-- barra de vidro e menu lateral em assuntos -->
+<style>
+html body #menu,html body #menu[hidden]{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 45%,rgba(139,124,199,.18))!important;
+  -webkit-backdrop-filter:blur(14px) saturate(220%)!important;backdrop-filter:blur(14px) saturate(220%)!important;
+  border:1px solid rgba(255,255,255,.28)!important;border-radius:999px!important;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.55),0 10px 30px rgba(0,0,0,.45)!important}
+html body #menu #marcador{box-shadow:inset 0 1px 1px rgba(255,255,255,.7)!important}
+html body #menu button{min-height:48px}
+html body #gav nav details>summary{background:transparent!important;border-bottom:1px solid #3b2070!important;border-radius:0!important;margin:0;padding:16px 4px!important;font-size:1.15rem;min-height:56px}
+html body #gav nav details>button{position:relative;width:100%;padding:12px 28px 12px 16px!important;font-size:1rem;font-weight:500;min-height:48px}
+html body #gav nav details>button::after{content:"\203A";position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:1.4rem;color:#b9a6ff}
+html body #gav nav details[open]{background:#24134d;border-radius:12px;padding:0 8px;margin-bottom:6px}
 </style>
 </body>
 </html>
