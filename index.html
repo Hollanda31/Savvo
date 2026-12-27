@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Savvo: controle de gastos e metas para adolescentes</title>
-<meta name="description" content="Anote gastos, crie metas e cofrinhos e veja para onde vai seu dinheiro. Organizador financeiro para adolescentes.">
+<title>Savvo: controle de gastos e metas</title>
+<meta name="description" content="Anote gastos, crie metas e cofrinhos e veja para onde vai seu dinheiro. Organizador financeiro para todas as idades.">
 <link rel="canonical" href="https://savvo-o.vercel.app/">
 <meta property="og:type" content="website"><meta property="og:locale" content="pt_BR">
-<meta property="og:title" content="Savvo: controle de gastos e metas para adolescentes"><meta property="og:description" content="Anote gastos, crie metas e cofrinhos e veja para onde vai seu dinheiro. Organizador financeiro para adolescentes.">
+<meta property="og:title" content="Savvo: controle de gastos e metas"><meta property="og:description" content="Anote gastos, crie metas e cofrinhos e veja para onde vai seu dinheiro. Organizador financeiro para todas as idades.">
 <meta property="og:url" content="https://savvo-o.vercel.app/"><meta property="og:image" content="https://savvo-o.vercel.app/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#05040a">
 <link rel="icon" href="/icone.png"><link rel="apple-touch-icon" href="/icone.png">
 <link rel="manifest" href="/manifest.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="claude:search" content="Savvo, organizador financeiro para adolescentes. Crie um perfil, anote gastos por categoria, estude o primeiro mês e receba metas de economia. App em português, colorido, com barras de progresso.">
+<meta name="claude:search" content="Savvo, organizador financeiro para todas as idades. Crie um perfil, anote gastos por categoria, estude o primeiro mês e receba metas de economia. App em português, colorido, com barras de progresso.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap">
 <style>
 /* 60% preto, 30% roxo escuro, 10% roxo forte */
@@ -627,7 +627,7 @@ react/cjs/react-jsx-runtime.production.js:
 <section id="sJogo"><h2 id="nivel"></h2><div class="bar"><i id="xpbar"></i></div><p id="xptxt"></p><div id="medalhas"></div></section>
 <section id="sPotes"><h2>Meus cofrinhos</h2><form id="fpote"><input id="pn" placeholder="Nome do cofrinho" maxlength="30" required><input id="pa" type="number" min="1" step="0.01" placeholder="Objetivo (R$)" required><button>Criar cofrinho</button></form><div id="potes"></div><p id="potemsg" role="status"></p></section>
 <section id="sHist"><h2>Histórico completo</h2><details><summary>Filtros</summary><select id="ht" aria-label="Tipo"><option value="">Todos os tipos</option><option value="g">Gastos</option><option value="e">Entradas</option><option value="gu">Cofrinhos</option></select><select id="hc" aria-label="Categoria"></select><label>De<input id="hd" type="date"></label><label>Até<input id="ha" type="date"></label><input id="hmin" type="number" placeholder="Valor mínimo"><input id="hmax" type="number" placeholder="Valor máximo"></details><p id="htot"></p><div id="hist"></div><button type="button" class="sec" id="hmais">Mostrar mais</button></section>
-<section id="sPerfil"><h2>Meu perfil</h2><div id="fotog" class="avatar"></div><label>Foto de perfil<input id="pfoto" type="file" accept="image/*"></label><label>Nome de usuário<input id="pnome" maxlength="30"></label><label>Data de nascimento<input id="pnasc" type="date"></label><p id="pidade"></p><button type="button" id="psalva">Salvar perfil</button><button type="button" class="sec" id="ptira">Remover foto</button><p id="pmsg" role="status"></p><h3>Recomeçar do zero</h3><p>Apaga gastos, entradas, metas, cofrinhos e o restante. Seu perfil é mantido. Não dá para desfazer.</p><button type="button" class="sec" id="zerar">Segure para apagar tudo</button></section>
+<section id="sPerfil"><h2>Meu perfil</h2><div id="fotog" class="avatar"></div><label>Foto de perfil<input id="pfoto" type="file" accept="image/*"></label><label>Nome de usuário<input id="pnome" maxlength="30"></label><label>Data de nascimento<input id="pnasc" type="date"></label><p id="pidade"></p><button type="button" id="psalva">Salvar perfil</button><button type="button" class="sec" id="ptira">Remover foto</button><button type="button" class="sec" id="refaz">Refazer as perguntas</button><p id="pmsg" role="status"></p><h3>Recomeçar do zero</h3><p>Apaga gastos, entradas, metas, cofrinhos e o restante. Seu perfil é mantido. Não dá para desfazer.</p><button type="button" class="sec" id="zerar">Segure para apagar tudo</button></section>
 <section id="sQuiz"><h2>Quiz do dinheiro</h2><div id="quiz"></div></section>
 <section id="sResp"><h2>Modo responsável</h2><p>Você decide quando mostrar. O resumo leva só metas e cofrinhos, nunca seus gastos um a um.</p><button type="button" id="rshare">Compartilhar resumo com responsável</button><p id="rmsg" role="status"></p></section>
 <section id="sCard"><h2>Cartão do mês</h2><p>Só conquistas, sem valores.</p><button type="button" id="cartao">Criar cartão</button><img id="cimg" alt="Cartão do mês com suas conquistas" hidden style="width:100%;border-radius:18px"><p id="cmsg" role="status"></p></section>
@@ -639,7 +639,7 @@ react/cjs/react-jsx-runtime.production.js:
 </div>
 </main>
 <script>
-const CATS=["Delivery e lanches","Games e skins","Streaming e apps","Roupas e tênis","Skincare e beleza","Rolês e cinema","Transporte","Celular e internet","Compras online","Escola e cursos","Presentes","Outros","Transferência para pessoas"];
+const CATS=["Delivery e lanches","Games","Streaming e apps","Roupas e tênis","Skincare e beleza","Rolês e cinema","Transporte","Celular e internet","Compras online","Educação e cursos","Presentes","Outros","Transferência para pessoas"];
 const ESS=[6,7,9];
 const $=id=>document.getElementById(id);
 const R=n=>n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
@@ -758,7 +758,7 @@ $("analisar").onclick=()=>{
   const metas=itens.map(([v,c])=>({c,lim:ESS.includes(c)?v:Math.floor(v*f*100)/100}));
   const corte=livre*(1-f);
   let texto=!renda?"Sem entradas neste mês, então reduzi 20% dos gastos não essenciais.":f<1?"Equilíbrio feito para guardar 20% do que entrou ("+R(renda*.2)+"). Essenciais mantidos e os outros gastos reduzidos em "+R(corte)+".":"Seus gastos já estão equilibrados: dá pra guardar pelo menos 20%. Os limites abaixo mantêm esse ritmo.";
-  if(renda&&fixo>renda*.8)texto="Atenção: só os essenciais já passam de 80% do que entrou. Pause os outros gastos e converse com um responsável.";
+  if(renda&&fixo>renda*.8)texto="Atenção: só os essenciais já passam de 80% do que entrou. Pause os outros gastos"+(user.perfil&&user.perfil.idade&&user.perfil.idade!=="<18"?" e revise suas contas fixas.":" e converse com um responsável.")+"";
   user.metas={l:metas,texto};
   save();render();
 };
@@ -1437,7 +1437,7 @@ $("sair").addEventListener("click",()=>ir(0));
 ir(0);
 segurar($("zerar"),()=>{
   const k=Object.keys(db).find(x=>db[x]===user);if(!k)return;
-  const manter=["h","nome","nasc","foto","sexo","v","sujo"];
+  const manter=["perfil","h","nome","nasc","foto","sexo","v","sujo"];
   for(const x in user)if(!manter.includes(x))delete user[x];
   Object.assign(user,{renda:0,g:[],e:[],metas:null,sn:"",sv:0});
   delete db["copia_"+k];
@@ -1484,6 +1484,20 @@ $("ftc").onsubmit=async e=>{
 };
 $("sair").addEventListener("click",()=>{fechaTel();$("confirma-email").hidden=false;if(fbP)fbP.then(f=>f.m.signOut(f.auth)).catch(console.error)});
 if(!user&&navigator.onLine&&String(db.ultima).startsWith("t_"))firebase_().then(async f=>{await f.auth.authStateReady();const u=f.auth.currentUser;if(u&&!user&&"t_"+u.phoneNumber===db.ultima)await abrirTelefone(u)}).catch(console.error);
+</script>
+<style>#onb{position:fixed;inset:0;z-index:999;overflow-y:auto;background:#140d2b;padding:calc(20px + env(safe-area-inset-top,0px)) 16px 40px}#onb[hidden]{display:none}#fonb{max-width:420px;margin:0 auto}#onb fieldset{border:1px solid rgba(255,255,255,.25);border-radius:16px;margin:0 0 12px;padding:10px 14px}#onb fieldset label{display:flex;gap:10px;align-items:center;padding:6px 0}#onb fieldset input{width:auto;margin:0}.adulto #sResp{display:none!important}</style><div id="onb" role="dialog" aria-modal="true" aria-labelledby="onbt" hidden><form id="fonb"><h2 id="onbt">Vamos conhecer você</h2><p>Leva menos de um minuto.</p><label>Sua idade<select name="idade" required><option value="">Selecione</option><option value="&lt;18">Menos de 18</option><option value="18-24">18 a 24</option><option value="25-34">25 a 34</option><option value="35-49">35 a 49</option><option value="50+">50 ou mais</option></select></label><fieldset><legend>Para que você quer usar o Savvo?</legend><label><input type="checkbox" name="uso" value="controlar"> Controlar meus gastos</label><label><input type="checkbox" name="uso" value="guardar"> Guardar dinheiro</label><label><input type="checkbox" name="uso" value="dividas"> Sair das dívidas</label><label><input type="checkbox" name="uso" value="sonho"> Realizar um sonho</label><label><input type="checkbox" name="uso" value="aprender"> Aprender sobre dinheiro</label></fieldset><fieldset><legend>De onde vem seu dinheiro?</legend><label><input type="radio" name="fonte" value="salario"> Salário</label><label><input type="radio" name="fonte" value="autonomo"> Trabalho por conta própria</label><label><input type="radio" name="fonte" value="mesada"> Mesada</label><label><input type="radio" name="fonte" value="outro"> Outro</label></fieldset><fieldset><legend>Você já anota seus gastos?</legend><label><input type="radio" name="habito" value="nunca"> Nunca</label><label><input type="radio" name="habito" value="asvezes"> Às vezes</label><label><input type="radio" name="habito" value="sempre"> Sempre</label></fieldset><button>Começar</button><button type="button" class="sec" id="pulaonb">Pular</button></form></div><script>
+const pintaOnb=render;
+render=function(){pintaOnb();
+  $("onb").hidden=!!user.perfil||user.g.length>0||(user.e||[]).length>0;
+  document.body.classList.toggle("adulto",!!(user.perfil&&user.perfil.idade&&user.perfil.idade!=="<18"));
+};
+$("fonb").onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);
+  user.perfil={idade:f.get("idade"),uso:f.getAll("uso"),fonte:f.get("fonte"),habito:f.get("habito")};
+  e.target.reset();save();$("onb").hidden=true;render();window.scrollTo(0,0)};
+$("pulaonb").onclick=()=>{user.perfil={};$("fonb").reset();save();render()};
+$("refaz").onclick=()=>{$("fonb").reset();$("onb").hidden=false;$("onb").scrollTop=0};
+$("sair").addEventListener("click",()=>{$("onb").hidden=true;$("fonb").reset();document.body.classList.remove("adulto")});
+if(user)render();
 </script>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script>
 <script defer src="/_vercel/insights/script.js"></script>
