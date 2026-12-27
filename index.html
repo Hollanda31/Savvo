@@ -443,7 +443,7 @@ void main() {
   }
   float alpha = uPresence * mask;
   outColor = vec4(result * alpha, alpha);
-}`,Xs=2.2,Gs=1.6,Ay=1.6,Da=[-.55,.7],My=Math.hypot(Da[0],Da[1]),Si=(l,t,u)=>Math.min(u,Math.max(t,l)),Qs=l=>l*l*l*(l*(l*6-15)+10),js=l=>{let t=Number(l)||0;if(!t)return[0,0];let u=a=>{let e=Math.sin(t*12.9898+a*78.233)*43758.5453;return e-Math.floor(e)-.5};return[u(1)*6,u(2)*6]},_y=(l,t,u)=>{let a=l.createShader(t);return a?(l.shaderSource(a,u),l.compileShader(a),l.getShaderParameter(a,l.COMPILE_STATUS)?a:(l.deleteShader(a),null)):null},Oy=(l,t)=>{let u=_y(l,l.VERTEX_SHADER,Ys),a=_y(l,l.FRAGMENT_SHADER,t),e=l.createProgram();if(!u||!a||!e)return null;if(l.attachShader(e,u),l.attachShader(e,a),l.bindAttribLocation(e,0,"aPosition"),l.linkProgram(e),l.deleteShader(u),l.deleteShader(a),!l.getProgramParameter(e,l.LINK_STATUS))return l.deleteProgram(e),null;let n={},i=l.getProgramParameter(e,l.ACTIVE_UNIFORMS);for(let f=0;f<i;f++){let c=l.getActiveUniform(e,f);c&&(n[c.name.replace(/\[0\]$/,"")]=l.getUniformLocation(e,c.name))}return{program:e,uniforms:n}},Zs=({speed:l=5,scale:t=1,color:u="#7B7481",sheenColor:a="#ffffff",noiseIntensity:e=1.5,rotation:n=0,sheen:i=.5,depth:f=.5,glow:c=.3,ripple:m=1,wave:s=1,variation:S=0,mouseInteraction:h=!0,interactionStrength:d=1,clickRipple:r=!0,intro:A=!0,fade:j=0,lightMode:v=!1,paused:o=!1,dpr:y,className:g="",style:z})=>{let Y=(0,ou.useRef)(null),T=(0,ou.useRef)(null),p=(0,ou.useRef)(null),D=(0,ou.useRef)(null);return D.current={speed:l,scale:t,color:String(u),sheenColor:String(a),noiseIntensity:Math.max(0,e),rotation:n,sheen:Math.max(0,i),depth:Si(f,0,1),glow:Math.max(0,c),ripple:Math.max(0,m),wave:Math.max(0,s),variation:S,mouseInteraction:h,interactionStrength:Math.max(0,d),clickRipple:r,intro:A,fade:Si(j,0,1),lightMode:v,paused:o,dpr:y},(0,ou.useEffect)(()=>{let R=Y.current,tl=T.current,E=tl?.getContext("webgl2",{alpha:!0,premultipliedAlpha:!0,antialias:!1,depth:!1,stencil:!1,powerPreference:"high-performance"});if(!R||!tl||!E)return;let Ce=Oy(E,qs),Be=Oy(E,xs);if(!Ce||!Be)return;let h0=E.createBuffer(),bi=E.createVertexArray();E.bindVertexArray(bi),E.bindBuffer(E.ARRAY_BUFFER,h0),E.bufferData(E.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),E.STATIC_DRAW),E.enableVertexAttribArray(0),E.vertexAttribPointer(0,2,E.FLOAT,!1,0,0);let Ua=E.createTexture(),Ei=E.createFramebuffer(),Ct={width:0,height:0},Ry=(M,x)=>{Ct.width===M&&Ct.height===x||(Ct.width=M,Ct.height=x,E.bindTexture(E.TEXTURE_2D,Ua),E.texImage2D(E.TEXTURE_2D,0,E.RGBA8,M,x,0,E.RGBA,E.UNSIGNED_BYTE,null),E.texParameteri(E.TEXTURE_2D,E.TEXTURE_MIN_FILTER,E.LINEAR_MIPMAP_LINEAR),E.texParameteri(E.TEXTURE_2D,E.TEXTURE_MAG_FILTER,E.LINEAR),E.texParameteri(E.TEXTURE_2D,E.TEXTURE_WRAP_S,E.CLAMP_TO_EDGE),E.texParameteri(E.TEXTURE_2D,E.TEXTURE_WRAP_T,E.CLAMP_TO_EDGE),E.bindFramebuffer(E.FRAMEBUFFER,Ei),E.framebufferTexture2D(E.FRAMEBUFFER,E.COLOR_ATTACHMENT0,E.TEXTURE_2D,Ua,0))},Ru=document.createElement("canvas").getContext("2d",{willReadFrequently:!0}),ri=new Map,d0=M=>{if(ri.has(M))return ri.get(M);let x=[1,1,1];if(Ru){Ru.clearRect(0,0,1,1),Ru.fillStyle="#ffffff",Ru.fillStyle=M,Ru.fillRect(0,0,1,1);let[w,X,zl]=Ru.getImageData(0,0,1,1).data;x=[w/255,X/255,zl/255]}return ri.set(M,x),x},Na=window.matchMedia?.("(prefers-reduced-motion: reduce)").matches??!1,Tl={width:1,height:1,ratio:1},Cl={x:0,y:0,inside:!1},yt=[],Ti=new Float32Array(16),O={flow:0,intro:D.current.intro&&!Na?0:1,touch:0,x:0,y:0,dragX:0,dragY:0,lightX:Da[0],lightY:Da[1]},Hu=0,Cu=0,Ye=!0,s0=(M,x,w,X,zl)=>{let[Bu,Mi]=js(X.variation);E.uniform2f(M.uView,x,w),E.uniform1f(M.uScale,X.scale),E.uniform1f(M.uRotation,X.rotation),E.uniform1f(M.uTime,O.flow-Gs*(1-zl)),E.uniform1f(M.uWave,X.wave),E.uniform1f(M.uRipple,X.ripple),E.uniform1f(M.uFold,.25+.75*zl),E.uniform2f(M.uShift,Bu,Mi),E.uniform4f(M.uPointer,O.x/Tl.width,1-O.y/Tl.height,O.touch*X.interactionStrength,.32),E.uniform2f(M.uDrag,O.dragX,O.dragY),E.uniform4fv(M.uWaves,Ti)},zi=()=>{let M=D.current,x=Qs(O.intro),w=1-Math.pow(1-O.intro,3);E.bindVertexArray(bi),Ti.fill(0),yt.slice(-4).forEach((zl,Bu)=>{Ti.set([zl.x,zl.y,zl.age*.6,Math.exp(-zl.age/(Ay*.45))],Bu*4)}),M.glow>0&&(Ry(Math.max(1,Math.round(tl.width/4)),Math.max(1,Math.round(tl.height/4))),E.bindFramebuffer(E.FRAMEBUFFER,Ei),E.viewport(0,0,Ct.width,Ct.height),E.useProgram(Ce.program),s0(Ce.uniforms,Ct.width,Ct.height,M,x),E.drawArrays(E.TRIANGLES,0,3),E.bindTexture(E.TEXTURE_2D,Ua),E.generateMipmap(E.TEXTURE_2D));let X=Be.uniforms;E.bindFramebuffer(E.FRAMEBUFFER,null),E.viewport(0,0,tl.width,tl.height),E.useProgram(Be.program),s0(X,tl.width,tl.height,M,x),E.uniform3fv(X.uColor,d0(M.color)),E.uniform3fv(X.uSheenColor,d0(M.sheenColor)),E.uniform1f(X.uNoiseIntensity,M.noiseIntensity),E.uniform1f(X.uDepth,M.depth),E.uniform1f(X.uSheen,M.sheen),E.uniform1f(X.uGlow,M.glow),E.uniform1f(X.uLightMode,M.lightMode?1:0),E.uniform3f(X.uLight,O.lightX,O.lightY,O.touch*M.interactionStrength),E.uniform2f(X.uStep,Tl.ratio/tl.width,Tl.ratio/tl.height),E.uniform1f(X.uPresence,w),E.uniform1f(X.uFade,M.fade),E.activeTexture(E.TEXTURE0),E.bindTexture(E.TEXTURE_2D,Ua),E.uniform1i(X.uBloom,0),E.drawArrays(E.TRIANGLES,0,3)},g0=M=>{if(Hu=0,!Ye||document.hidden)return;let x=D.current,w=Cu?Math.min(.05,(M-Cu)/1e3):1/60;Cu=M;let X=!x.paused&&!Na&&x.speed!==0;X&&(O.flow+=w*.1*x.speed),!x.intro||Na?O.intro=1:O.intro<1&&(O.intro=Math.min(1,O.intro+w/Xs));let zl=x.mouseInteraction&&Cl.inside&&!Na;zl&&O.touch<.01&&(O.x=Cl.x,O.y=Cl.y);let Bu=1-Math.exp(-w*10),Mi=O.x,Hy=O.y;O.x+=(Cl.x-O.x)*Bu,O.y+=(Cl.y-O.y)*Bu;let Cy=(O.x-Mi)/Math.max(w,.001)/Tl.height,By=(O.y-Hy)/Math.max(w,.001)/Tl.height,_0=1-Math.exp(-w*4);O.dragX+=(Si(Cy*.03,-.06,.06)-O.dragX)*_0,O.dragY+=(Si(-By*.03,-.06,.06)-O.dragY)*_0,O.touch+=((zl?1:0)-O.touch)*(1-Math.exp(-w*(zl?3.5:1.4)));let qe=Da[0],xe=Da[1];if(zl){let Bt=(Cl.x/Tl.width-.5)*(Tl.width/Tl.height),p0=.5-Cl.y/Tl.height,_i=Math.hypot(Bt,p0);_i>.04?(qe=Bt/_i*My,xe=p0/_i*My):(qe=O.lightX,xe=O.lightY)}let O0=1-Math.exp(-w*3);O.lightX+=(qe-O.lightX)*O0,O.lightY+=(xe-O.lightY)*O0;for(let Bt=yt.length-1;Bt>=0;Bt--)yt[Bt].age+=w,yt[Bt].age>Ay*2.5&&yt.splice(Bt,1);zi();let Yy=O.intro<1||yt.length>0||Math.abs((zl?1:0)-O.touch)>.002||Math.abs(O.dragX)+Math.abs(O.dragY)>2e-4||Math.abs(Cl.x-O.x)+Math.abs(Cl.y-O.y)>.3||Math.abs(qe-O.lightX)+Math.abs(xe-O.lightY)>.001;X||Yy?Hu=requestAnimationFrame(g0):Cu=0},vu=()=>{!Hu&&Ye&&!document.hidden&&(Hu=requestAnimationFrame(g0))},Ai=()=>{let M=D.current,x=Math.max(1,R.clientWidth),w=Math.max(1,R.clientHeight),X=Math.min(M.dpr||window.devicePixelRatio||1,2);Tl.width=x,Tl.height=w,Tl.ratio=X,tl.width=Math.max(1,Math.round(x*X)),tl.height=Math.max(1,Math.round(w*X)),zi(),vu()},S0=M=>{let x=R.getBoundingClientRect(),w=M.clientX-x.left,X=M.clientY-x.top;return{x:w,y:X,inside:w>=0&&X>=0&&w<=x.width&&X<=x.height}},b0=M=>{let x=S0(M);Cl.x=x.x,Cl.y=x.y,Cl.inside=x.inside,vu()},E0=M=>{if(!D.current.clickRipple||Na)return;let w=S0(M);w.inside&&(yt.push({x:w.x/Tl.width,y:1-w.y/Tl.height,age:0}),yt.length>4&&yt.shift(),vu())},r0=()=>{Cl.inside=!1,vu()},T0=()=>{Cu=0,vu()},z0=new ResizeObserver(Ai);z0.observe(R);let A0=new IntersectionObserver(M=>{Ye=M.some(x=>x.isIntersecting),Ye&&(Cu=0,vu())});A0.observe(R),window.addEventListener("pointermove",b0,{passive:!0}),window.addEventListener("pointerdown",E0,{passive:!0}),document.documentElement.addEventListener("pointerleave",r0),document.addEventListener("visibilitychange",T0),Ai();let M0=D.current.dpr;return p.current=()=>{let M=D.current;if(M.dpr!==M0){M0=M.dpr,Ai();return}Hu||zi(),vu()},()=>{cancelAnimationFrame(Hu),p.current=null,z0.disconnect(),A0.disconnect(),window.removeEventListener("pointermove",b0),window.removeEventListener("pointerdown",E0),document.documentElement.removeEventListener("pointerleave",r0),document.removeEventListener("visibilitychange",T0),E.deleteTexture(Ua),E.deleteFramebuffer(Ei),E.deleteProgram(Ce.program),E.deleteProgram(Be.program),E.deleteBuffer(h0),E.deleteVertexArray(bi),tl.isConnected||E.getExtension("WEBGL_lose_context")?.loseContext()}},[]),(0,ou.useEffect)(()=>{p.current?.()}),(0,y0.jsx)("div",{ref:Y,className:`silk-container${g?` ${g}`:""}`,style:z,children:(0,y0.jsx)("canvas",{ref:T,className:"silk-canvas","aria-hidden":"true"})})},Dy=Zs;var Ny=Yu(He());(0,Uy.createRoot)(document.getElementById("silk")).render((0,Ny.jsx)(Dy,{color:"#5227FF",sheenColor:"#ffffff",speed:5,scale:1,rotation:0,sheen:.5,depth:.5,glow:.3,noiseIntensity:1.5,mouseInteraction:!0,clickRipple:!0,intro:!0}));})();
+}`,Xs=2.2,Gs=1.6,Ay=1.6,Da=[-.55,.7],My=Math.hypot(Da[0],Da[1]),Si=(l,t,u)=>Math.min(u,Math.max(t,l)),Qs=l=>l*l*l*(l*(l*6-15)+10),js=l=>{let t=Number(l)||0;if(!t)return[0,0];let u=a=>{let e=Math.sin(t*12.9898+a*78.233)*43758.5453;return e-Math.floor(e)-.5};return[u(1)*6,u(2)*6]},_y=(l,t,u)=>{let a=l.createShader(t);return a?(l.shaderSource(a,u),l.compileShader(a),l.getShaderParameter(a,l.COMPILE_STATUS)?a:(l.deleteShader(a),null)):null},Oy=(l,t)=>{let u=_y(l,l.VERTEX_SHADER,Ys),a=_y(l,l.FRAGMENT_SHADER,t),e=l.createProgram();if(!u||!a||!e)return null;if(l.attachShader(e,u),l.attachShader(e,a),l.bindAttribLocation(e,0,"aPosition"),l.linkProgram(e),l.deleteShader(u),l.deleteShader(a),!l.getProgramParameter(e,l.LINK_STATUS))return l.deleteProgram(e),null;let n={},i=l.getProgramParameter(e,l.ACTIVE_UNIFORMS);for(let f=0;f<i;f++){let c=l.getActiveUniform(e,f);c&&(n[c.name.replace(/\[0\]$/,"")]=l.getUniformLocation(e,c.name))}return{program:e,uniforms:n}},Zs=({speed:l=5,scale:t=1,color:u="#7B7481",sheenColor:a="#ffffff",noiseIntensity:e=1.5,rotation:n=0,sheen:i=.5,depth:f=.5,glow:c=.3,ripple:m=1,wave:s=1,variation:S=0,mouseInteraction:h=!0,interactionStrength:d=1,clickRipple:r=!0,intro:A=!0,fade:j=0,lightMode:v=!1,paused:o=!1,dpr:y,className:g="",style:z})=>{let Y=(0,ou.useRef)(null),T=(0,ou.useRef)(null),p=(0,ou.useRef)(null),D=(0,ou.useRef)(null);return D.current={speed:l,scale:t,color:String(u),sheenColor:String(a),noiseIntensity:Math.max(0,e),rotation:n,sheen:Math.max(0,i),depth:Si(f,0,1),glow:Math.max(0,c),ripple:Math.max(0,m),wave:Math.max(0,s),variation:S,mouseInteraction:h,interactionStrength:Math.max(0,d),clickRipple:r,intro:A,fade:Si(j,0,1),lightMode:v,paused:o,dpr:y},(0,ou.useEffect)(()=>{let R=Y.current,tl=T.current,E=tl?.getContext("webgl2",{alpha:!0,premultipliedAlpha:!0,antialias:!1,depth:!1,stencil:!1,powerPreference:"high-performance"});if(!R||!tl||!E)return;let Ce=Oy(E,qs),Be=Oy(E,xs);if(!Ce||!Be)return;let h0=E.createBuffer(),bi=E.createVertexArray();E.bindVertexArray(bi),E.bindBuffer(E.ARRAY_BUFFER,h0),E.bufferData(E.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),E.STATIC_DRAW),E.enableVertexAttribArray(0),E.vertexAttribPointer(0,2,E.FLOAT,!1,0,0);let Ua=E.createTexture(),Ei=E.createFramebuffer(),Ct={width:0,height:0},Ry=(M,x)=>{Ct.width===M&&Ct.height===x||(Ct.width=M,Ct.height=x,E.bindTexture(E.TEXTURE_2D,Ua),E.texImage2D(E.TEXTURE_2D,0,E.RGBA8,M,x,0,E.RGBA,E.UNSIGNED_BYTE,null),E.texParameteri(E.TEXTURE_2D,E.TEXTURE_MIN_FILTER,E.LINEAR_MIPMAP_LINEAR),E.texParameteri(E.TEXTURE_2D,E.TEXTURE_MAG_FILTER,E.LINEAR),E.texParameteri(E.TEXTURE_2D,E.TEXTURE_WRAP_S,E.CLAMP_TO_EDGE),E.texParameteri(E.TEXTURE_2D,E.TEXTURE_WRAP_T,E.CLAMP_TO_EDGE),E.bindFramebuffer(E.FRAMEBUFFER,Ei),E.framebufferTexture2D(E.FRAMEBUFFER,E.COLOR_ATTACHMENT0,E.TEXTURE_2D,Ua,0))},Ru=document.createElement("canvas").getContext("2d",{willReadFrequently:!0}),ri=new Map,d0=M=>{if(ri.has(M))return ri.get(M);let x=[1,1,1];if(Ru){Ru.clearRect(0,0,1,1),Ru.fillStyle="#ffffff",Ru.fillStyle=M,Ru.fillRect(0,0,1,1);let[w,X,zl]=Ru.getImageData(0,0,1,1).data;x=[w/255,X/255,zl/255]}return ri.set(M,x),x},Na=window.matchMedia?.("(prefers-reduced-motion: reduce)").matches??!1,Tl={width:1,height:1,ratio:1},Cl={x:0,y:0,inside:!1},yt=[],Ti=new Float32Array(16),O={flow:0,intro:D.current.intro&&!Na?0:1,touch:0,x:0,y:0,dragX:0,dragY:0,lightX:Da[0],lightY:Da[1]},Hu=0,Cu=0,Ye=!0,s0=(M,x,w,X,zl)=>{let[Bu,Mi]=js(X.variation);E.uniform2f(M.uView,x,w),E.uniform1f(M.uScale,X.scale),E.uniform1f(M.uRotation,X.rotation),E.uniform1f(M.uTime,O.flow-Gs*(1-zl)),E.uniform1f(M.uWave,X.wave),E.uniform1f(M.uRipple,X.ripple),E.uniform1f(M.uFold,.25+.75*zl),E.uniform2f(M.uShift,Bu,Mi),E.uniform4f(M.uPointer,O.x/Tl.width,1-O.y/Tl.height,O.touch*X.interactionStrength,.32),E.uniform2f(M.uDrag,O.dragX,O.dragY),E.uniform4fv(M.uWaves,Ti)},zi=()=>{let M=D.current,x=Qs(O.intro),w=1-Math.pow(1-O.intro,3);E.bindVertexArray(bi),Ti.fill(0),yt.slice(-4).forEach((zl,Bu)=>{Ti.set([zl.x,zl.y,zl.age*.6,Math.exp(-zl.age/(Ay*.45))],Bu*4)}),M.glow>0&&(Ry(Math.max(1,Math.round(tl.width/4)),Math.max(1,Math.round(tl.height/4))),E.bindFramebuffer(E.FRAMEBUFFER,Ei),E.viewport(0,0,Ct.width,Ct.height),E.useProgram(Ce.program),s0(Ce.uniforms,Ct.width,Ct.height,M,x),E.drawArrays(E.TRIANGLES,0,3),E.bindTexture(E.TEXTURE_2D,Ua),E.generateMipmap(E.TEXTURE_2D));let X=Be.uniforms;E.bindFramebuffer(E.FRAMEBUFFER,null),E.viewport(0,0,tl.width,tl.height),E.useProgram(Be.program),s0(X,tl.width,tl.height,M,x),E.uniform3fv(X.uColor,d0(M.color)),E.uniform3fv(X.uSheenColor,d0(M.sheenColor)),E.uniform1f(X.uNoiseIntensity,M.noiseIntensity),E.uniform1f(X.uDepth,M.depth),E.uniform1f(X.uSheen,M.sheen),E.uniform1f(X.uGlow,M.glow),E.uniform1f(X.uLightMode,M.lightMode?1:0),E.uniform3f(X.uLight,O.lightX,O.lightY,O.touch*M.interactionStrength),E.uniform2f(X.uStep,Tl.ratio/tl.width,Tl.ratio/tl.height),E.uniform1f(X.uPresence,w),E.uniform1f(X.uFade,M.fade),E.activeTexture(E.TEXTURE0),E.bindTexture(E.TEXTURE_2D,Ua),E.uniform1i(X.uBloom,0),E.drawArrays(E.TRIANGLES,0,3)},g0=M=>{if(Hu=0,!Ye||document.hidden)return;let x=D.current,w=Cu?Math.min(.05,(M-Cu)/1e3):1/60;Cu=M;let X=!x.paused&&!Na&&x.speed!==0;X&&(O.flow+=w*.1*x.speed),!x.intro||Na?O.intro=1:O.intro<1&&(O.intro=Math.min(1,O.intro+w/Xs));let zl=x.mouseInteraction&&Cl.inside&&!Na;zl&&O.touch<.01&&(O.x=Cl.x,O.y=Cl.y);let Bu=1-Math.exp(-w*10),Mi=O.x,Hy=O.y;O.x+=(Cl.x-O.x)*Bu,O.y+=(Cl.y-O.y)*Bu;let Cy=(O.x-Mi)/Math.max(w,.001)/Tl.height,By=(O.y-Hy)/Math.max(w,.001)/Tl.height,_0=1-Math.exp(-w*4);O.dragX+=(Si(Cy*.03,-.06,.06)-O.dragX)*_0,O.dragY+=(Si(-By*.03,-.06,.06)-O.dragY)*_0,O.touch+=((zl?1:0)-O.touch)*(1-Math.exp(-w*(zl?3.5:1.4)));let qe=Da[0],xe=Da[1];if(zl){let Bt=(Cl.x/Tl.width-.5)*(Tl.width/Tl.height),p0=.5-Cl.y/Tl.height,_i=Math.hypot(Bt,p0);_i>.04?(qe=Bt/_i*My,xe=p0/_i*My):(qe=O.lightX,xe=O.lightY)}let O0=1-Math.exp(-w*3);O.lightX+=(qe-O.lightX)*O0,O.lightY+=(xe-O.lightY)*O0;for(let Bt=yt.length-1;Bt>=0;Bt--)yt[Bt].age+=w,yt[Bt].age>Ay*2.5&&yt.splice(Bt,1);zi();let Yy=O.intro<1||yt.length>0||Math.abs((zl?1:0)-O.touch)>.002||Math.abs(O.dragX)+Math.abs(O.dragY)>2e-4||Math.abs(Cl.x-O.x)+Math.abs(Cl.y-O.y)>.3||Math.abs(qe-O.lightX)+Math.abs(xe-O.lightY)>.001;X||Yy?Hu=requestAnimationFrame(g0):Cu=0},vu=()=>{!Hu&&Ye&&!document.hidden&&(Hu=requestAnimationFrame(g0))},Ai=()=>{let M=D.current,x=Math.max(1,R.clientWidth),w=Math.max(1,R.clientHeight),X=Math.min(M.dpr||window.devicePixelRatio||1,2);Tl.width=x,Tl.height=w,Tl.ratio=X,tl.width=Math.max(1,Math.round(x*X)),tl.height=Math.max(1,Math.round(w*X)),zi(),vu()},S0=M=>{let x=R.getBoundingClientRect(),w=M.clientX-x.left,X=M.clientY-x.top;return{x:w,y:X,inside:w>=0&&X>=0&&w<=x.width&&X<=x.height}},b0=M=>{let x=S0(M);Cl.x=x.x,Cl.y=x.y,Cl.inside=x.inside,vu()},E0=M=>{if(!D.current.clickRipple||Na)return;let w=S0(M);w.inside&&(yt.push({x:w.x/Tl.width,y:1-w.y/Tl.height,age:0}),yt.length>4&&yt.shift(),vu())},r0=()=>{Cl.inside=!1,vu()},T0=()=>{Cu=0,vu()},z0=new ResizeObserver(Ai);z0.observe(R);let A0=new IntersectionObserver(M=>{Ye=M.some(x=>x.isIntersecting),Ye&&(Cu=0,vu())});A0.observe(R),window.addEventListener("pointermove",b0,{passive:!0}),window.addEventListener("pointerdown",E0,{passive:!0}),document.documentElement.addEventListener("pointerleave",r0),document.addEventListener("visibilitychange",T0),Ai();let M0=D.current.dpr;return p.current=()=>{let M=D.current;if(M.dpr!==M0){M0=M.dpr,Ai();return}Hu||zi(),vu()},()=>{cancelAnimationFrame(Hu),p.current=null,z0.disconnect(),A0.disconnect(),window.removeEventListener("pointermove",b0),window.removeEventListener("pointerdown",E0),document.documentElement.removeEventListener("pointerleave",r0),document.removeEventListener("visibilitychange",T0),E.deleteTexture(Ua),E.deleteFramebuffer(Ei),E.deleteProgram(Ce.program),E.deleteProgram(Be.program),E.deleteBuffer(h0),E.deleteVertexArray(bi),tl.isConnected||E.getExtension("WEBGL_lose_context")?.loseContext()}},[]),(0,ou.useEffect)(()=>{p.current?.()}),(0,y0.jsx)("div",{ref:Y,className:`silk-container${g?` ${g}`:""}`,style:z,children:(0,y0.jsx)("canvas",{ref:T,className:"silk-canvas","aria-hidden":"true"})})},Dy=Zs;var Ny=Yu(He());(0,Uy.createRoot)(document.getElementById("silk")).render((0,Ny.jsx)(Dy,{color:"#3B2A66",sheenColor:"#C9C2E3",speed:1.2,scale:1,rotation:0,sheen:.2,depth:.4,glow:.1,noiseIntensity:.4,mouseInteraction:!0,clickRipple:!0,intro:!0}));})();
 /*! Bundled license information:
 
 scheduler/cjs/scheduler.production.js:
@@ -515,7 +515,7 @@ react/cjs/react-jsx-runtime.production.js:
       <button>Entrar</button>
     </form>
     <div id="msg" role="alert"></div>
-    <p>Entrando com Google, e-mail ou telefone, seus dados são salvos na nuvem e neste aparelho.</p>
+    <p>Entrando com Google ou e-mail, seus dados são salvos na nuvem e neste aparelho.</p>
     </details>
     <details>
       <summary>Alterar senha</summary>
@@ -538,7 +538,7 @@ react/cjs/react-jsx-runtime.production.js:
     <ul><li style="--c:#5227FF">Casa 40%</li><li style="--c:#8B7CC7">Comida 30%</li><li style="--c:#C9C2E3">Lazer 20%</li><li style="--c:#3A3A52">Outros 10%</li></ul></div>
   </figure>
   <ul class="rec"><li><b>Gastos e entradas</b>Anote em segundos ou importe seu extrato.</li><li><b>Metas e cofrinhos</b>Guarde para cada sonho e acompanhe.</li><li><b>Posso comprar?</b>Veja se o preço cabe no seu mês.</li><li><b>Assinaturas</b>Saiba quanto sai todo mês.</li><li><b>Desafios e quiz</b>Crie o hábito aprendendo.</li><li><b>Dividir a conta</b>Calcule a parte de cada um.</li><li><b>Lista de desejos</b>Espere 3 dias antes de comprar.</li><li><b>Cartão do mês</b>Mostre conquistas sem mostrar valores.</li></ul>
-  <h3>Como funciona</h3><ol class="passos"><li><b>Crie sua conta</b>Entre com o Google, e-mail ou telefone.</li><li><b>Anote o mês</b>Registre entradas e gastos, ou importe o extrato.</li><li><b>Acompanhe</b>Veja gráficos, alertas e quanto pode gastar por dia.</li></ol><h3>Perguntas frequentes</h3><details class="duv"><summary>Preciso instalar?</summary><p>Não. O Savvo abre no navegador e também pode ser adicionado à tela inicial do celular.</p></details><details class="duv"><summary>Onde ficam meus dados?</summary><p>Neste aparelho. Entrando com Google, e-mail ou telefone, também vão para um banco de dados na nuvem.</p></details><details class="duv"><summary>Posso apagar tudo?</summary><p>Sim. Em “Conta e privacidade” há a opção de apagar seus dados.</p></details>
+  <h3>Como funciona</h3><ol class="passos"><li><b>Crie sua conta</b>Entre com o Google ou com seu e-mail.</li><li><b>Anote o mês</b>Registre entradas e gastos, ou importe o extrato.</li><li><b>Acompanhe</b>Veja gráficos, alertas e quanto pode gastar por dia.</li></ol><h3>Perguntas frequentes</h3><details class="duv"><summary>Preciso instalar?</summary><p>Não. O Savvo abre no navegador e também pode ser adicionado à tela inicial do celular.</p></details><details class="duv"><summary>Onde ficam meus dados?</summary><p>Neste aparelho. Entrando com Google ou e-mail, também vão para um banco de dados na nuvem.</p></details><details class="duv"><summary>Posso apagar tudo?</summary><p>Sim. Em “Conta e privacidade” há a opção de apagar seus dados.</p></details>
 </div>
 </div>
 
@@ -632,7 +632,7 @@ react/cjs/react-jsx-runtime.production.js:
 <section id="sResp"><h2>Modo responsável</h2><p>Você decide quando mostrar. O resumo leva só metas e cofrinhos, nunca seus gastos um a um.</p><button type="button" id="rshare">Compartilhar resumo com responsável</button><p id="rmsg" role="status"></p></section>
 <section id="sCard"><h2>Cartão do mês</h2><p>Só conquistas, sem valores.</p><button type="button" id="cartao">Criar cartão</button><img id="cimg" alt="Cartão do mês com suas conquistas" hidden style="width:100%;border-radius:18px"><p id="cmsg" role="status"></p></section>
 <section id="sPriv"><h2>Conta e privacidade</h2>
-<details><summary>Política de privacidade</summary><p>Guardamos o que você anota e seu perfil neste aparelho. Entrando com Google, e-mail ou telefone, esses dados também vão para um banco de dados na nuvem (Neon). No login por telefone, o número é tratado pelo Google (Firebase). O site é hospedado na Vercel, que conta visitas sem usar seu nome. Não vendemos dados nem mostramos anúncios. Você pode apagar seus dados abaixo. Se tiver menos de 18 anos, use com o conhecimento de um responsável.</p></details>
+<details><summary>Política de privacidade</summary><p>Guardamos o que você anota e seu perfil neste aparelho. Entrando com Google ou e-mail, esses dados também vão para um banco de dados na nuvem (Neon). O site é hospedado na Vercel, que conta visitas sem usar seu nome. Não vendemos dados nem mostramos anúncios. Você pode apagar seus dados abaixo. Se tiver menos de 18 anos, use com o conhecimento de um responsável.</p></details>
 <div id="confirma-email"><button type="button" class="sec" id="cenvia">Confirmar meu e-mail</button><div id="cpasso" hidden><input id="ccod" inputmode="numeric" autocomplete="one-time-code" placeholder="Código recebido" aria-label="Código recebido"><button type="button" id="cok">Confirmar</button></div></div>
 <label style="display:block;margin:12px 0"><input type="checkbox" id="limpasair"> Apagar deste aparelho ao sair (só contas na nuvem)</label>
 <button type="button" class="sec" id="apagatudo">Segure para apagar todos os meus dados</button><p id="privmsg" role="status"></p></section>
@@ -1456,7 +1456,7 @@ $("fl").before(ftel);
 const fechaTel=()=>{ftel.hidden=true;$("ftc").hidden=true;$("ftn").hidden=false;$("tcod").value="";confirmacao=null};
 const btel=document.createElement("button");btel.type="button";btel.className="sec";btel.textContent="Usar número de telefone";
 btel.onclick=()=>{tela("entrar");$("fl").hidden=true;esqueci.hidden=true;caixaLogin.querySelectorAll("details").forEach(d=>d.hidden=true);ftel.hidden=false;titLogin.textContent="Telefone";txtLogin.textContent="Crie sua conta ou entre com um código por SMS."};
-inicio.insertBefore(btel,bg);
+
 $("tvolta").onclick=()=>{fechaTel();tela()};
 $("ftn").onsubmit=async e=>{
   e.preventDefault();
@@ -1467,7 +1467,7 @@ $("ftn").onsubmit=async e=>{
     verificador=verificador||new m.RecaptchaVerifier(auth,"recap",{size:"invisible"});
     confirmacao=await m.signInWithPhoneNumber(auth,num,verificador);
     $("ftn").hidden=true;$("ftc").hidden=false;aviso("Código enviado.");
-  }catch(err){console.error(err);if(verificador){verificador.clear();verificador=null;$("recap").textContent=""}aviso("Não consegui enviar o SMS. Confira o número e tente mais tarde.")}
+  }catch(err){console.error(err);if(verificador){verificador.clear();verificador=null;$("recap").textContent=""}aviso("Não consegui enviar o SMS. Confira o número e tente mais tarde. (Erro: "+(err.code||err.message)+")")}
   finally{b.disabled=false}
 };
 async function abrirTelefone(u){
@@ -1485,13 +1485,20 @@ $("ftc").onsubmit=async e=>{
 $("sair").addEventListener("click",()=>{fechaTel();$("confirma-email").hidden=false;if(fbP)fbP.then(f=>f.m.signOut(f.auth)).catch(console.error)});
 if(!user&&navigator.onLine&&String(db.ultima).startsWith("t_"))firebase_().then(async f=>{await f.auth.authStateReady();const u=f.auth.currentUser;if(u&&!user&&"t_"+u.phoneNumber===db.ultima)await abrirTelefone(u)}).catch(console.error);
 </script>
-<style>#onb{position:fixed;inset:0;z-index:999;overflow-y:auto;background:#140d2b;padding:calc(20px + env(safe-area-inset-top,0px)) 16px 40px}#onb[hidden]{display:none}#fonb{max-width:420px;margin:0 auto}#onb fieldset{border:1px solid rgba(255,255,255,.25);border-radius:16px;margin:0 0 12px;padding:10px 14px}#onb fieldset label{display:flex;gap:10px;align-items:center;padding:6px 0}#onb fieldset input{width:auto;margin:0}.adulto #sResp{display:none!important}</style><div id="onb" role="dialog" aria-modal="true" aria-labelledby="onbt" hidden><form id="fonb"><h2 id="onbt">Vamos conhecer você</h2><p>Leva menos de um minuto.</p><label>Sua idade<select name="idade" required><option value="">Selecione</option><option value="&lt;18">Menos de 18</option><option value="18-24">18 a 24</option><option value="25-34">25 a 34</option><option value="35-49">35 a 49</option><option value="50+">50 ou mais</option></select></label><fieldset><legend>Para que você quer usar o Savvo?</legend><label><input type="checkbox" name="uso" value="controlar"> Controlar meus gastos</label><label><input type="checkbox" name="uso" value="guardar"> Guardar dinheiro</label><label><input type="checkbox" name="uso" value="dividas"> Sair das dívidas</label><label><input type="checkbox" name="uso" value="sonho"> Realizar um sonho</label><label><input type="checkbox" name="uso" value="aprender"> Aprender sobre dinheiro</label></fieldset><fieldset><legend>De onde vem seu dinheiro?</legend><label><input type="radio" name="fonte" value="salario"> Salário</label><label><input type="radio" name="fonte" value="autonomo"> Trabalho por conta própria</label><label><input type="radio" name="fonte" value="mesada"> Mesada</label><label><input type="radio" name="fonte" value="outro"> Outro</label></fieldset><fieldset><legend>Você já anota seus gastos?</legend><label><input type="radio" name="habito" value="nunca"> Nunca</label><label><input type="radio" name="habito" value="asvezes"> Às vezes</label><label><input type="radio" name="habito" value="sempre"> Sempre</label></fieldset><button>Começar</button><button type="button" class="sec" id="pulaonb">Pular</button></form></div><script>
+<style>#onb{position:fixed;inset:0;z-index:999;overflow-y:auto;background:#140d2b;padding:calc(20px + env(safe-area-inset-top,0px)) 16px 40px}#onb[hidden]{display:none}#fonb{max-width:420px;margin:0 auto}#onb fieldset{border:1px solid rgba(255,255,255,.25);border-radius:16px;margin:0 0 12px;padding:10px 14px}#onb fieldset label{display:flex;gap:10px;align-items:center;padding:6px 0}#onb fieldset input{width:auto;margin:0}#fonb .fora{display:none!important}.adulto #sResp{display:none!important}</style><div id="onb" role="dialog" aria-modal="true" aria-labelledby="onbt" hidden><form id="fonb"><h2 id="onbt">Vamos conhecer você</h2><p id="onbn" aria-live="polite"></p><label>Sua idade<select name="idade" required><option value="">Selecione</option><option value="&lt;18">Menos de 18</option><option value="18-24">18 a 24</option><option value="25-34">25 a 34</option><option value="35-49">35 a 49</option><option value="50+">50 ou mais</option></select></label><fieldset><legend>Para que você quer usar o Savvo?</legend><label><input type="checkbox" name="uso" value="controlar"> Controlar meus gastos</label><label><input type="checkbox" name="uso" value="guardar"> Guardar dinheiro</label><label><input type="checkbox" name="uso" value="dividas"> Sair das dívidas</label><label><input type="checkbox" name="uso" value="sonho"> Realizar um sonho</label><label><input type="checkbox" name="uso" value="aprender"> Aprender sobre dinheiro</label></fieldset><fieldset><legend>De onde vem seu dinheiro?</legend><label><input type="radio" name="fonte" value="salario"> Salário</label><label><input type="radio" name="fonte" value="autonomo"> Trabalho por conta própria</label><label><input type="radio" name="fonte" value="mesada"> Mesada</label><label><input type="radio" name="fonte" value="outro"> Outro</label></fieldset><fieldset><legend>Você já anota seus gastos?</legend><label><input type="radio" name="habito" value="nunca"> Nunca</label><label><input type="radio" name="habito" value="asvezes"> Às vezes</label><label><input type="radio" name="habito" value="sempre"> Sempre</label></fieldset><button id="onbs">Continuar</button><button type="button" class="sec" id="onbv">Voltar</button><button type="button" class="sec" id="pulaonb">Pular</button></form></div><script>
 const pintaOnb=render;
 render=function(){pintaOnb();
   $("onb").hidden=!!user.perfil||user.g.length>0||(user.e||[]).length>0;
   document.body.classList.toggle("adulto",!!(user.perfil&&user.perfil.idade&&user.perfil.idade!=="<18"));
 };
-$("fonb").onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);
+const passos=[...$("fonb").querySelectorAll(":scope>label,:scope>fieldset")];let passo=0;
+function mostra(n){passo=n;passos.forEach((p,i)=>p.classList.toggle("fora",i!==n));
+  $("onbn").textContent="Pergunta "+(n+1)+" de "+passos.length;$("onbv").classList.toggle("fora",!n);
+  $("onbs").textContent=n===passos.length-1?"Começar":"Continuar";$("onb").scrollTop=0}
+$("onbv").onclick=()=>mostra(passo-1);
+$("fonb").addEventListener("reset",()=>mostra(0));
+mostra(0);
+$("fonb").onsubmit=e=>{e.preventDefault();if(passo<passos.length-1)return mostra(passo+1);const f=new FormData(e.target);
   user.perfil={idade:f.get("idade"),uso:f.getAll("uso"),fonte:f.get("fonte"),habito:f.get("habito")};
   e.target.reset();save();$("onb").hidden=true;render();window.scrollTo(0,0)};
 $("pulaonb").onclick=()=>{user.perfil={};$("fonb").reset();save();render()};
@@ -1501,5 +1508,122 @@ if(user)render();
 </script>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script>
 <script defer src="/_vercel/insights/script.js"></script>
+<!-- efeitos do Savvo -->
+<style>
+.fx-moeda{position:fixed;z-index:50;width:18px;height:18px;border-radius:50%;pointer-events:none;background:#C9C2E3;border:3px solid #8B7CC7;box-sizing:border-box}
+#login .hero{position:relative}
+#login .marca{cursor:pointer}
+#fx-rolagem{position:fixed;z-index:40;left:0;top:env(safe-area-inset-top,0px);height:3px;width:100%;background:linear-gradient(90deg,#5227FF,#C9C2E3);transform:scaleX(0);transform-origin:left;pointer-events:none}
+main section{position:relative}
+main section::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(220px circle at var(--x,50%) var(--y,50%),rgba(139,124,199,.28),transparent 70%)}
+main section.fx-luz::before{opacity:1}
+.info .rosca.fx-gira{animation:fx-gira 1.2s cubic-bezier(.2,.8,.2,1)}
+@keyframes fx-gira{from{transform:rotate(-270deg) scale(.4);opacity:0}}
+</style>
+<script>
+(()=>{
+const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function moeda(x,y,quadros,ms,atraso){
+  const m=document.createElement('i');m.className='fx-moeda';m.style.left=x-9+'px';m.style.top=y-9+'px';
+  document.body.append(m);
+  m.animate(quadros,{duration:ms,delay:atraso||0,easing:'cubic-bezier(.3,.6,.6,1)',fill:'both'}).onfinish=()=>m.remove();
+}
+/* moedas caindo no cofrinho do logo */
+const logo=document.querySelector('#login .marca');
+function chuva(){
+  if(calmo||!logo||!logo.getClientRects().length)return;
+  const r=logo.getBoundingClientRect();
+  for(let i=0;i<6;i++){
+    const dx=(Math.random()-.5)*160;
+    moeda(r.left+r.width/2,r.top+r.height*.3,[
+      {transform:`translate(${dx}px,-160px) rotateY(0)`,opacity:0},
+      {opacity:1,offset:.25},
+      {transform:'translate(0,0) rotateY(720deg) scale(.4)',opacity:0}],900,i*130);
+  }
+  logo.animate([{scale:1},{scale:1.14},{scale:.95},{scale:1}],{duration:500,delay:1200});
+}
+logo&&logo.addEventListener('click',chuva);
+setTimeout(chuva,500);
+/* explosão de moedas ao salvar algo */
+document.addEventListener('submit',e=>{
+  if(calmo||!e.target.closest('#app'))return;
+  const b=e.submitter||e.target.querySelector('button');if(!b)return;
+  const r=b.getBoundingClientRect();
+  for(let i=0;i<14;i++){
+    const dx=(Math.random()-.5)*240,dy=-60-Math.random()*110;
+    moeda(r.left+r.width/2,r.top,[
+      {transform:'translate(0,0)',opacity:1},
+      {transform:`translate(${dx*.6}px,${dy}px) rotateY(360deg)`,opacity:1,offset:.45},
+      {transform:`translate(${dx}px,${dy+200}px) rotateY(900deg)`,opacity:0}],1100);
+  }
+},true);
+/* brilho que segue o dedo ou o mouse */
+let aceso;
+function apaga(){aceso&&aceso.classList.remove('fx-luz');aceso=null}
+function luz(e){
+  const s=e.target.closest&&e.target.closest('main section');
+  if(s!==aceso){apaga();aceso=s;s&&s.classList.add('fx-luz')}
+  if(s){const r=s.getBoundingClientRect();s.style.setProperty('--x',e.clientX-r.left+'px');s.style.setProperty('--y',e.clientY-r.top+'px')}
+}
+addEventListener('pointermove',luz,{passive:true});
+addEventListener('pointerdown',luz,{passive:true});
+addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')setTimeout(apaga,350)});
+addEventListener('pointercancel',apaga);
+/* barra de rolagem no topo */
+const barra=document.createElement('div');barra.id='fx-rolagem';document.body.append(barra);
+addEventListener('scroll',()=>{const t=document.documentElement.scrollHeight-innerHeight;barra.style.transform=`scaleX(${t>0?scrollY/t:0})`},{passive:true});
+/* gráfico de exemplo gira ao aparecer */
+const rosca=document.querySelector('.info .rosca');
+if(rosca&&'IntersectionObserver'in window)new IntersectionObserver((v,o)=>{if(v[0].isIntersecting){rosca.classList.add('fx-gira');o.disconnect()}},{threshold:.6}).observe(rosca);
+})();
+</script>
+<!-- fundo suave e mais efeitos -->
+<style>
+#silk,body:has(#login:not([hidden])) #silk{opacity:.4!important}
+body::before,body::after{opacity:.14!important;animation-duration:20s!important}
+.fx-onda,.fx-confete{position:fixed;z-index:60;pointer-events:none}
+.fx-onda{width:20px;height:20px;margin:-10px;border-radius:50%;border:2px solid #C9C2E3}
+.fx-confete{width:8px;height:14px;top:-20px;border-radius:2px}
+.bar i{position:relative;overflow:hidden;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.bar i::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);animation:fx-passa 3s ease-in-out infinite}
+@keyframes fx-passa{from{transform:translateX(-100%)}60%,to{transform:translateX(100%)}}
+#login h1{background:linear-gradient(100deg,#fff 40%,#8B7CC7 50%,#fff 60%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:fx-titulo 6s linear infinite}
+@keyframes fx-titulo{from{background-position:100% 0}to{background-position:-50% 0}}
+@media (prefers-reduced-motion:reduce){.bar i::after,#login h1{animation:none!important}}
+</style>
+<script>
+(()=>{
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+/* onda ao tocar em um botão */
+addEventListener('pointerdown',e=>{
+  if(!e.target.closest||!e.target.closest('button'))return;
+  const o=document.createElement('i');o.className='fx-onda';o.style.left=e.clientX+'px';o.style.top=e.clientY+'px';document.body.append(o);
+  o.animate([{transform:'scale(.3)',opacity:.9},{transform:'scale(4)',opacity:0}],{duration:500,easing:'ease-out'}).onfinish=()=>o.remove();
+},{passive:true});
+/* cartões surgem com profundidade */
+if('IntersectionObserver'in window){
+  const ver=new IntersectionObserver(v=>v.forEach(x=>{if(x.isIntersecting){ver.unobserve(x.target);
+    x.target.animate([{opacity:0,transform:'perspective(700px) rotateX(10deg) translateY(28px)'},{opacity:1,transform:'none'}],{duration:600,easing:'cubic-bezier(.2,.8,.2,1)'})}}),{threshold:.1});
+  document.querySelectorAll('main section,.rec li,.passos li').forEach(el=>ver.observe(el));
+}
+/* o saldo pulsa quando muda */
+const saldo=document.getElementById('saldo');
+if(saldo){let antes=saldo.textContent;new MutationObserver(()=>{if(saldo.textContent!==antes){antes=saldo.textContent;saldo.animate([{scale:1},{scale:1.1},{scale:1}],{duration:450})}}).observe(saldo,{childList:true})}
+/* confete quando um cofrinho enche */
+function confete(){
+  for(let i=0;i<60;i++){
+    const c=document.createElement('i');c.className='fx-confete';c.style.left=Math.random()*100+'vw';
+    c.style.background=['#C9C2E3','#8B7CC7','#5227FF','#ffffff'][i%4];document.body.append(c);
+    c.animate([{transform:'translate(0,0) rotate(0)'},{transform:`translate(${(Math.random()-.5)*160}px,110vh) rotate(${Math.random()*900}deg)`}],{duration:1800+Math.random()*1200,delay:Math.random()*400,fill:'forwards'}).onfinish=()=>c.remove();
+  }
+}
+const potes=document.getElementById('potes');
+if(potes){let cheios=null;new MutationObserver(()=>{
+  const agora=new Set([...potes.children].filter(c=>{const b=c.querySelector('.bar i');return b&&parseFloat(b.style.width)>=100}).map(c=>c.textContent.split(' de ')[0].replace(/R\$.*/,'')));
+  if(cheios&&[...agora].some(n=>!cheios.has(n)))confete();
+  cheios=agora;
+}).observe(potes,{childList:true})}
+})();
+</script>
 </body>
 </html>
