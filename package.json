@@ -1,0 +1,9 @@
+{
+  "name": "savvo",
+  "private": true,
+  "scripts": {
+    "silk": "esbuild src/main.jsx --bundle --minify --jsx=automatic --define:process.env.NODE_ENV=\\\"production\\\" --outfile=silk.js"
+  },
+  "dependencies": { "react": "19.2.8", "react-dom": "19.2.8" },
+  "devDependencies": { "esbuild": "^0.25.0" }
+}

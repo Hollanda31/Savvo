@@ -252,9 +252,14 @@ body::before,body::after{opacity:.28}
 summary{padding-top:10px;padding-bottom:10px}
 #rapidos{display:flex;flex-wrap:wrap;gap:8px}
 #rapidos button{width:auto;margin:0 0 8px}
+/* fundo Silk */
+#silk{position:absolute;top:0;left:0;width:100%;height:600px;z-index:-2;pointer-events:none;opacity:.7;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
 </style>
 </head>
 <body>
+<div id="silk" aria-hidden="true"></div>
+<link rel="stylesheet" href="/silk.css">
+<script defer src="/silk.js"></script>
 <main>
 <div id="login">
   <div class="hero"><svg class="marca" viewBox="0 0 96 96" role="img" aria-label="Logo Savvo: moeda entrando no cofrinho"><rect width="96" height="96" rx="24" fill="#5A3B8C"/><circle cx="46" cy="21" r="11" fill="#C9C2E3"/><path d="M46 15v12" stroke="#5A3B8C" stroke-width="3.5" stroke-linecap="round"/><g fill="#fff"><ellipse cx="45" cy="57" rx="28" ry="21"/><rect x="26" y="68" width="10" height="17" rx="4"/><rect x="54" y="68" width="10" height="17" rx="4"/><rect x="66" y="49" width="15" height="17" rx="6"/><path d="M57 40l13-8 1 17z" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></g><path d="M36 42h20" stroke="#5A3B8C" stroke-width="4.5" stroke-linecap="round"/><circle cx="63" cy="53" r="3" fill="#2A1E4D"/><path d="M17 54c-7-1-7-10 0-9" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg><h1>Savvo</h1><p>Seu futuro bem cuidado</p></div>
