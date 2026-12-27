@@ -1748,9 +1748,6 @@ addEventListener('keydown',e=>{if(e.key==='Escape')fecha()});
 <!-- cores 60/30/10 -->
 <style>
 /* 60% preto, 30% roxo escuro, 10% roxo forte (so nos botoes) */
-html body{background:#05040a!important}
-body::before,body::after{display:none!important}
-#silk,body:has(#login:not([hidden])) #silk{opacity:.22!important}
 html body main section,html body .destaque,html body .grade div,html body .rec li,html body .passos li,html body .info figure,html body #gav nav{background:#1c1435!important;border-color:#2A1E4D!important}
 html body button,html body #login details>summary,html body details>summary{background:#000!important;color:#fff!important;border:2px solid #5227FF!important;box-shadow:none!important}
 html body #menu button:not(.ativo),html body #abas button:not(:focus-visible),html body #ver{border-color:transparent!important;background:transparent!important}
@@ -1772,17 +1769,29 @@ html body p,html body h3,html body summary,html body small{color:#fff!important}
 .info .rosca{background:conic-gradient(#5227FF 0 40%,#7c5cff 0 70%,#fff 0 90%,#3b2070 0)!important}
 .graf li:first-child{--c:#5227FF!important}.graf li:nth-child(2){--c:#7c5cff!important}.graf li:nth-child(3){--c:#fff!important}.graf li:nth-child(4){--c:#3b2070!important}
 </style>
-<!-- botoes caprichados -->
+<!-- visual limpo -->
 <style>
-html body button:not(.gbtn),html body #login details>summary,html body details>summary{
-  border:2px solid transparent!important;
-  background:linear-gradient(180deg,#24143f 0,#07040d 48%,#000 100%) padding-box,
-    linear-gradient(135deg,#fff 0,#8d6bff 22%,#5227FF 50%,#2a1466 75%,#b9a6ff 100%) border-box!important;
-  box-shadow:0 6px 18px rgba(82,39,255,.35),inset 0 1px 0 rgba(255,255,255,.18)!important;
-  font-weight:700;letter-spacing:.01em}
-html body button:not(.gbtn):hover,html body details>summary:hover{box-shadow:0 8px 26px rgba(82,39,255,.65),inset 0 1px 0 rgba(255,255,255,.28)!important}
-html body button:not(.gbtn):active{box-shadow:0 2px 8px rgba(82,39,255,.5),inset 0 3px 10px rgba(82,39,255,.45)!important}
-html body #menu button:not(.ativo),html body #abas button,html body #ver{background:transparent!important;box-shadow:none!important;border-color:transparent!important}
+#fx-rolagem,.fx-onda,.bar i::after,main section::before{display:none!important}
+html body *{text-shadow:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#login h1{animation:none!important;background:none!important;color:#fff!important}
+html body main section,html body .destaque,html body .grade div,html body .rec li,html body .passos li,html body .info figure{background:#1e1040!important;border:0!important}
+.explica{background:none!important;border:0!important;padding:0!important}
+html body button:not(.gbtn),html body details>summary,html body #login details>summary{background:#000!important;border:0!important;border-radius:10px!important;font-weight:600}
+html body #menu,html body #menu[hidden]{background:#000!important;border:0!important;border-top:1px solid #3b2070!important;border-radius:0!important;left:0;right:0;bottom:0;max-width:none;padding-bottom:env(safe-area-inset-bottom,0px)!important}
+#marcador,#menu svg,#menu button::after,#gavbtn::after{display:none!important}
+html body #menu button,html body #menu button.ativo,html body #gav nav button,html body #gavbtn,html body #abas button,html body #ver{background:transparent!important;border:0!important;border-radius:0!important}
+html body #menu button{min-height:52px;opacity:.6}
+html body #menu button.ativo{opacity:1;text-decoration:underline 2px #5227FF;text-underline-offset:6px}
+#menu button b{font-size:.8rem!important}
+#gav nav button{padding:8px 4px!important;margin:0!important}
+html body button:focus-visible,html body summary:focus-visible{outline:2px solid #fff!important}
+</style>
+<!-- vidro no card de boas-vindas -->
+<style>
+html body #login>section{background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.04))!important;
+  -webkit-backdrop-filter:blur(22px) saturate(160%)!important;backdrop-filter:blur(22px) saturate(160%)!important;
+  border:1px solid rgba(255,255,255,.28)!important;border-radius:24px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 16px 40px rgba(0,0,0,.45)!important}
 </style>
 </body>
 </html>
