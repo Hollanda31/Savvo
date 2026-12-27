@@ -12,6 +12,7 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#05040a">
 <link rel="icon" href="/icone.png"><link rel="apple-touch-icon" href="/icone.png">
+<link rel="manifest" href="/manifest.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="claude:search" content="Savvo, organizador financeiro para adolescentes. Crie um perfil, anote gastos por categoria, estude o primeiro mês e receba metas de economia. App em português, colorido, com barras de progresso.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap">
 <style>
@@ -249,6 +250,8 @@ body::before,body::after{opacity:.28}
 .grade{grid-template-columns:repeat(2,minmax(0,1fr))}
 #sair,#abas button{min-height:44px}
 summary{padding-top:10px;padding-bottom:10px}
+#rapidos{display:flex;flex-wrap:wrap;gap:8px}
+#rapidos button{width:auto;margin:0 0 8px}
 </style>
 </head>
 <body>
@@ -309,7 +312,8 @@ summary{padding-top:10px;padding-bottom:10px}
       <div id="previa"></div>
       <button type="button" id="confirma" hidden>Adicionar marcados</button>
     </details>
-    <form id="fg">
+    <div id="rapidos"></div><button type="button" class="sec" id="fixar">Fixar o último gasto como atalho</button>
+      <form id="fg">
       <input id="v" type="number" min="0.01" step="0.01" placeholder="Valor (R$)" required>
       <select id="c" aria-label="Categoria"></select>
       <input id="d" placeholder="O que foi? (opcional)">
@@ -366,6 +370,14 @@ summary{padding-top:10px;padding-bottom:10px}
 <section id="sPotes"><h2>Meus cofrinhos</h2><form id="fpote"><input id="pn" placeholder="Nome do cofrinho" maxlength="30" required><input id="pa" type="number" min="1" step="0.01" placeholder="Objetivo (R$)" required><button>Criar cofrinho</button></form><div id="potes"></div><p id="potemsg" role="status"></p></section>
 <section id="sHist"><h2>Histórico completo</h2><details><summary>Filtros</summary><select id="ht" aria-label="Tipo"><option value="">Todos os tipos</option><option value="g">Gastos</option><option value="e">Entradas</option><option value="gu">Cofrinhos</option></select><select id="hc" aria-label="Categoria"></select><label>De<input id="hd" type="date"></label><label>Até<input id="ha" type="date"></label><input id="hmin" type="number" placeholder="Valor mínimo"><input id="hmax" type="number" placeholder="Valor máximo"></details><p id="htot"></p><div id="hist"></div><button type="button" class="sec" id="hmais">Mostrar mais</button></section>
 <section id="sPerfil"><h2>Meu perfil</h2><div id="fotog" class="avatar"></div><label>Foto de perfil<input id="pfoto" type="file" accept="image/*"></label><label>Nome de usuário<input id="pnome" maxlength="30"></label><label>Data de nascimento<input id="pnasc" type="date"></label><p id="pidade"></p><button type="button" id="psalva">Salvar perfil</button><button type="button" class="sec" id="ptira">Remover foto</button><p id="pmsg" role="status"></p><h3>Recomeçar do zero</h3><p>Apaga gastos, entradas, metas, cofrinhos e o restante. Seu perfil é mantido. Não dá para desfazer.</p><button type="button" class="sec" id="zerar">Segure para apagar tudo</button></section>
+<section id="sQuiz"><h2>Quiz do dinheiro</h2><div id="quiz"></div></section>
+<section id="sResp"><h2>Modo responsável</h2><p>Você decide quando mostrar. O resumo leva só metas e cofrinhos, nunca seus gastos um a um.</p><button type="button" id="rshare">Compartilhar resumo com responsável</button><p id="rmsg" role="status"></p></section>
+<section id="sCard"><h2>Cartão do mês</h2><p>Só conquistas, sem valores.</p><button type="button" id="cartao">Criar cartão</button><img id="cimg" alt="Cartão do mês com suas conquistas" hidden style="width:100%;border-radius:18px"><p id="cmsg" role="status"></p></section>
+<section id="sPriv"><h2>Conta e privacidade</h2>
+<details><summary>Política de privacidade</summary><p>Guardamos o que você anota e seu perfil neste aparelho. Entrando com Google ou e-mail, esses dados também vão para um banco de dados na nuvem (Neon). O site é hospedado na Vercel, que conta visitas sem usar seu nome. Não vendemos dados nem mostramos anúncios. Você pode apagar seus dados abaixo. Se tiver menos de 18 anos, use com o conhecimento de um responsável.</p></details>
+<div id="confirma-email"><button type="button" class="sec" id="cenvia">Confirmar meu e-mail</button><div id="cpasso" hidden><input id="ccod" inputmode="numeric" autocomplete="one-time-code" placeholder="Código recebido" aria-label="Código recebido"><button type="button" id="cok">Confirmar</button></div></div>
+<label style="display:block;margin:12px 0"><input type="checkbox" id="limpasair"> Apagar deste aparelho ao sair (só contas na nuvem)</label>
+<button type="button" class="sec" id="apagatudo">Segure para apagar todos os meus dados</button><p id="privmsg" role="status"></p></section>
 </div>
 </main>
 <script>
@@ -814,7 +826,7 @@ function jogo(){
   const dias=new Set([...user.g,...user.e,...user.gu].map(x=>diaDe(x.t))),guardou=new Set(user.gu.filter(x=>x.v>0).map(x=>diaDe(x.t)));
   const d=new Date();let seq=0;if(!guardou.has(d.toDateString()))d.setDate(d.getDate()-1);while(guardou.has(d.toDateString())){seq++;d.setDate(d.getDate()-1)}
   const feitos=Object.entries(user.ds||{}).filter(([i,t])=>Date.now()-t>=7*DIA&&!user.g.some(g=>g.c===DESAFIOS[i][1]&&g.t>=t&&g.t<t+7*DIA)).length;
-  return{dias:dias.size,seq,feitos,guardado:soma(user.gu),xp:dias.size*10+guardou.size*20+feitos*100};
+  return{dias:dias.size,seq,feitos,guardado:soma(user.gu),xp:dias.size*10+guardou.size*20+feitos*100+(user.quiz||[]).length*15};
 }
 function histLista(){
   const t=$("ht").value,c=$("hc").value,de=$("hd").value?new Date($("hd").value+"T00:00").getTime():0,ate=$("ha").value?new Date($("ha").value+"T23:59:59").getTime():Infinity,min=+$("hmin").value||0,max=$("hmax").value===""?Infinity:+$("hmax").value;
@@ -972,7 +984,7 @@ async function abrirConta(u,senha){
     try{await (await auth()).signOut()}catch(e){console.error(e)}
     aviso("Há dados antigos com este e-mail neste aparelho. Use Entrar com conta antiga.");return}
   db[k]=c||{nome:u.name||n.split("@")[0],renda:0,g:[],metas:null,sn:"",sv:0};
-  db.lembrar=null;$("s").value=s2.value="";aviso("Carregando seus dados…");enviado="";await sincronizar(k);nuvem=k;aviso("");entrar(k);
+  db.lembrar=null;db.ultima=k;$("s").value=s2.value="";aviso("Carregando seus dados…");enviado="";await sincronizar(k);nuvem=k;aviso("");entrar(k);
 }
 async function porEmail(){
   const email=$("u").value.trim().toLowerCase(),senha=$("s").value;
@@ -1032,6 +1044,86 @@ $("sair").addEventListener("click",()=>tela());
 $("sair").addEventListener("click",async()=>{if(!location.protocol.startsWith("http"))return;
   try{await (await auth()).signOut()}catch(e){console.error(e);$("msg").textContent="Não consegui encerrar a sessão do Google. Verifique a internet e toque em Sair de novo depois de entrar."}});
 tela();
+
+// gasto em um toque
+function atalhos(){
+  const n={},chave=g=>g.c+"|"+g.v+"|"+(g.d||"");
+  user.g.forEach(g=>{if(g.c!==12){const k=chave(g);(n[k]=n[k]||{g,q:0}).q++}});
+  const vistos=new Set(),l=[];
+  [...(user.atalhos||[]),...Object.values(n).filter(x=>x.q>1).sort((a,b)=>b.q-a.q).map(x=>x.g)].forEach(g=>{if(!vistos.has(chave(g))){vistos.add(chave(g));l.push(g)}});
+  return l.slice(0,6);
+}
+// quiz
+const QUIZ=[["Você recebeu R$ 100. O que ajuda mais a guardar?",["Separar uma parte assim que receber","Guardar só o que sobrar"],0],["Alguém pede com pressa um Pix para liberar um prêmio. O que fazer?",["Pagar antes que acabe","Não pagar e avisar um responsável"],1],["Parcelar com juros faz a compra ficar:",["Mais cara","Mais barata"],0],["Quem pode saber seu código de verificação?",["O atendente que ligar","Ninguém"],1],["Antes de uma compra por impulso, é melhor:",["Esperar alguns dias","Comprar logo"],0],["Uma assinatura que você não usa:",["Não pesa, é pouco","Vale cancelar"],1]];
+function pintaQuiz(){
+  const q=$("quiz"),feitas=user.quiz||[],i=QUIZ.findIndex((_,i)=>!feitas.includes(i));q.textContent="";
+  const p=document.createElement("p");q.append(p);
+  if(i<0){p.textContent="Você acertou todas as "+QUIZ.length+" perguntas.";return}
+  p.textContent="Pergunta "+(i+1)+" de "+QUIZ.length+": "+QUIZ[i][0]+" Vale 15 XP.";
+  const r=document.createElement("p");r.setAttribute("role","status");
+  QUIZ[i][1].forEach((t,j)=>{const b=document.createElement("button");b.type="button";b.className="sec";b.textContent=t;b.onclick=()=>{if(j===QUIZ[i][2]){user.quiz=[...feitas,i];save();render()}else r.textContent="Ainda não. Pense mais um pouco."};q.append(b)});
+  q.append(r);
+}
+const ehNuvem=()=>!!nuvem&&db[nuvem]===user;
+const renderNovo=render;
+render=function(){
+  renderNovo();
+  const r=$("rapidos");r.textContent="";
+  atalhos().forEach(g=>{const b=document.createElement("button");b.type="button";b.className="sec";b.textContent=(g.d||CATS[g.c])+" "+R(g.v);b.onclick=()=>{user.g.push({v:g.v,c:g.c,d:g.d,t:Date.now()});save();render()};r.append(b)});
+  pintaQuiz();
+  $("limpasair").checked=!!user.limpa;$("confirma-email").hidden=!ehNuvem();
+};
+$("fixar").onclick=()=>{const g=user.g[user.g.length-1];if(!g)return;user.atalhos=[{v:g.v,c:g.c,d:g.d},...(user.atalhos||[])].slice(0,6);save();render()};
+$("rshare").onclick=async()=>{
+  const tem=id=>soma(user.gu.filter(x=>(x.p||0)===id));
+  const l=["Meu resumo no Savvo"];
+  if(user.sv>0)l.push((user.sn||"Meu sonho")+": "+R(tem(0))+" de "+R(user.sv));
+  (user.potes||[]).forEach(q=>l.push(q.n+": "+R(tem(q.id))+" de "+R(q.a)));
+  if(user.metas){const a=porCat(doMes(user.g,mes(Date.now())));l.push("Metas do mês dentro do limite: "+user.metas.l.filter(x=>(a[x.c]||0)<=x.lim).length+" de "+user.metas.l.length)}
+  if(l.length<2)return $("rmsg").textContent="Crie uma meta ou um cofrinho primeiro.";
+  const text=l.join("\n");
+  try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);$("rmsg").textContent="Resumo copiado."}}catch(e){if(e.name!=="AbortError")$("rmsg").textContent=text}
+};
+$("cartao").onclick=()=>{
+  const c=document.createElement("canvas"),x=c.getContext("2d"),j=jogo();c.width=1080;c.height=1350;
+  const g=x.createLinearGradient(0,0,0,1350);g.addColorStop(0,"#5A3B8C");g.addColorStop(1,"#0E0B1D");x.fillStyle=g;x.fillRect(0,0,1080,1350);x.textAlign="center";x.fillStyle="#fff";
+  const t=(txt,y,px)=>{x.font="bold "+px+"px sans-serif";x.fillText(txt,540,y)};
+  t("Savvo",180,110);t(new Date().toLocaleDateString("pt-BR",{month:"long",year:"numeric"}),270,48);
+  t("Nível "+(Math.floor(j.xp/200)+1),520,150);t(j.xp+" XP",610,56);t(j.seq+" dia(s) seguidos guardando",800,52);t(j.feitos+" desafio(s) concluído(s)",900,52);t(j.dias+" dia(s) com anotações",1000,52);
+  $("cimg").src=c.toDataURL("image/png");$("cimg").hidden=false;$("cmsg").textContent="No iPhone, toque e segure a imagem para salvar ou compartilhar.";
+};
+$("cenvia").onclick=async()=>{
+  if(!ehNuvem())return;const email=nuvem.slice(2);
+  try{const a=await auth(),d=ok(await a.getSession());if(d&&d.user&&d.user.emailVerified)return $("privmsg").textContent="Seu e-mail já está confirmado.";
+    ok(await a.emailOtp.sendVerificationOtp({email,type:"email-verification"}));$("cpasso").hidden=false;$("privmsg").textContent="Enviamos um código. Veja também o spam."}
+  catch(e){console.error(e);$("privmsg").textContent="Não consegui enviar o código agora."}
+};
+$("cok").onclick=async()=>{
+  try{ok(await (await auth()).emailOtp.verifyEmail({email:nuvem.slice(2),otp:$("ccod").value.trim()}));$("cpasso").hidden=true;$("privmsg").textContent="E-mail confirmado."}
+  catch(e){console.error(e);$("privmsg").textContent="Código inválido ou vencido."}
+};
+$("limpasair").onchange=()=>{user.limpa=$("limpasair").checked;save()};
+function esquece(k){delete db[k];delete db["copia_"+k];if(db.lembrar===k)db.lembrar=null;if(db.ultima===k)db.ultima=null;gravar()}
+// roda antes dos outros "Sair"
+$("sair").addEventListener("click",()=>{
+  const k=nuvem,u=user;db.ultima=null;gravar();
+  if(k&&u&&u.limpa&&carga(k)===enviado){clearTimeout(espera);setTimeout(()=>esquece(k))}
+},true);
+segurar($("apagatudo"),async()=>{
+  const k=Object.keys(db).find(k=>db[k]===user);if(!k)return;
+  try{
+    if(ehNuvem()){
+      clearTimeout(espera);await fila;
+      const c=db[k],r=await chamar(JSON.stringify({versao:c.v||0,dados:{nome:c.nome,renda:0,g:[],e:[],gu:[],metas:null,sn:"",sv:0}}));
+      if(!r.ok)throw r.status;
+    }
+    $("sair").click();setTimeout(()=>{esquece(k);$("msg").textContent="Seus dados foram apagados."},50);
+  }catch(e){console.error(e);$("privmsg").textContent="Não consegui apagar na nuvem. Nada foi apagado. Confira a internet e tente de novo."}
+});
+// sem internet: abre a última conta e envia quando voltar
+addEventListener("online",async()=>{if(ehNuvem()){await sincronizar(nuvem);render()}});
+setTimeout(()=>{if(!user&&!navigator.onLine&&db.ultima&&db[db.ultima]){nuvem=db.ultima;entrar(db.ultima)}});
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("/sw.js").catch(e=>console.error(e));
 const secs=$("app").querySelectorAll("section");
 const PAGINAS=[["Início",[13]],["Dinheiro",[0,1,2,9,10]],["Planejamento",[3,4,8]],["Compras",[5,6,7]],["Mais",[11,12]]];
 const pos=id=>Array.from(secs).indexOf($(id));
@@ -1039,6 +1131,7 @@ PAGINAS[0][1].push(pos("sIntel"),pos("sJogo"));PAGINAS[1][1].push(pos("sHist"));
 secs[PAGINAS[4][1][1]].before($("sPerfil"));
 perfilBtn.onclick=()=>{ir(4);preenche()};
 $("menu").addEventListener("click",()=>{if(paginaAtual===4)preenche()});
+PAGINAS[4][1].push(pos("sCard"),pos("sQuiz"),pos("sResp"),pos("sPriv"));
 function fechar(){$("menu").hidden=true;$("abrir").setAttribute("aria-expanded","false")}
 function ir(i){
   secs.forEach((s,j)=>s.hidden=!PAGINAS[i][1].includes(j));
