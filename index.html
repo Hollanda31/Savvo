@@ -3,7 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Cofrin: seu dinheiro, suas metas</title>
+<title>Savvo: controle de gastos e metas para adolescentes</title>
+<meta name="description" content="Anote gastos, crie metas e cofrinhos e veja para onde vai seu dinheiro. Organizador financeiro para adolescentes.">
+<link rel="canonical" href="https://savvo-o.vercel.app/">
+<meta property="og:type" content="website"><meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Savvo: controle de gastos e metas para adolescentes"><meta property="og:description" content="Anote gastos, crie metas e cofrinhos e veja para onde vai seu dinheiro. Organizador financeiro para adolescentes.">
+<meta property="og:url" content="https://savvo-o.vercel.app/"><meta property="og:image" content="https://savvo-o.vercel.app/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#05040a">
+<link rel="icon" href="/icone.png"><link rel="apple-touch-icon" href="/icone.png">
 <meta name="claude:search" content="Savvo, organizador financeiro para adolescentes. Crie um perfil, anote gastos por categoria, estude o primeiro mês e receba metas de economia. App em português, colorido, com barras de progresso.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap">
 <style>
@@ -236,6 +244,11 @@ button,button.sec,#sair{border-radius:999px;background:rgba(255,255,255,.1);bord
 /* fundo mais escuro */
 body{background:linear-gradient(180deg,#130d28 0,#05040a 340px) no-repeat #05040a}
 body::before,body::after{opacity:.28}
+/* celular: nada estoura a tela e alvos de toque de 44px */
+.row>span,.big,.grade>*{min-width:0;overflow-wrap:anywhere}
+.grade{grid-template-columns:repeat(2,minmax(0,1fr))}
+#sair,#abas button{min-height:44px}
+summary{padding-top:10px;padding-bottom:10px}
 </style>
 </head>
 <body>
@@ -1048,5 +1061,7 @@ segurar($("zerar"),()=>{
 });
 if(db.lembrar&&db[db.lembrar])entrar(db.lembrar);else retomarGoogle();
 </script>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
