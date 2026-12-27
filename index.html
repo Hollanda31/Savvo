@@ -1416,9 +1416,9 @@ addEventListener("online",async()=>{if(ehNuvem()){await sincronizar(nuvem);rende
 setTimeout(()=>{if(!user&&!navigator.onLine&&db.ultima&&db[db.ultima]){nuvem=db.ultima;entrar(db.ultima)}});
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("/sw.js").catch(e=>console.error(e));
 const secs=$("app").querySelectorAll("section");
-const PAGINAS=[["Início",[13]],["Dinheiro",[0,1,2,9,10]],["Planejamento",[3,4,8]],["Compras",[5,6,7]],["Mais",[11,12]]];
+const PAGINAS=[["Início",[13,9]],["Dinheiro",[0,1,2,10]],["Metas",[3,4,8]],["Compras",[5,6,7]],["Mais",[11,12]]];
 const pos=id=>Array.from(secs).indexOf($(id));
-PAGINAS[0][1].push(pos("sIntel"),pos("sJogo"));PAGINAS[1][1].push(pos("sHist"));PAGINAS[2][1].push(pos("sPotes"));PAGINAS[4][1].unshift(pos("sPerfil"));
+PAGINAS[0][1].push(pos("sIntel"));PAGINAS[2][1].push(pos("sJogo"));PAGINAS[1][1].push(pos("sHist"));PAGINAS[2][1].push(pos("sPotes"));PAGINAS[4][1].unshift(pos("sPerfil"));
 secs[PAGINAS[4][1][1]].before($("sPerfil"));
 perfilBtn.onclick=()=>{ir(4);preenche()};
 $("menu").addEventListener("click",()=>{if(paginaAtual===4)preenche()});
@@ -1648,6 +1648,101 @@ for(const [nome,titulos] of grupos){
   const h=document.createElement('h3');h.className='grupo';h.textContent=nome;ultimo.after(h);ultimo=h;
   for(const t of titulos){const s=acha(t);if(s){ultimo.after(s);ultimo=s}}
 }
+})();
+</script>
+<!-- explicacoes, cartao novo e modo responsavel -->
+<style>
+.explica{margin:-4px 0 14px;padding:8px 12px;border-left:3px solid #8B7CC7;background:rgba(139,124,199,.12);border-radius:8px;font-size:.88rem;color:#E4E0F5}
+#sResp.maior{display:none}
+</style>
+<script>
+(()=>{
+const el=id=>document.getElementById(id);
+const textos={'Dinheiro que entrou':'Anote aqui todo dinheiro que você recebeu.','Anotar um gasto':'Anote o que você comprou: valor, categoria e data.','Pra onde foi':'Mostra em que tipo de coisa você mais gastou.','Estudo do primeiro mês':'Analisa seu primeiro mês e sugere quanto economizar.','Meu sonho':'Defina algo que você quer comprar e guarde dinheiro para isso.','Posso comprar?':'Digite um preço e veja se ele cabe no seu mês.','Lista de desejos':'Guarde o que você quer comprar depois, sem pressa.','Assinaturas':'Cadastre o que você paga todo mês, como streaming.','Desafios de 7 dias':'Escolha um desafio de uma semana para economizar.','Resumo do mês':'Compara o que entrou com o que saiu neste mês.','Dividir a conta':'Calcule quanto cada amigo paga.','Aprender':'Dicas curtas sobre dinheiro. Toque para abrir.','Exportar dados':'Baixe uma cópia das suas anotações.','Seu mês em um olhar':'O principal do mês em um só lugar.','Inteligência financeira':'Alertas e dicas com base no que você anotou.','Meus cofrinhos':'Separe dinheiro para objetivos diferentes.','Histórico completo':'Tudo o que você já anotou, com filtros.','Meu perfil':'Seu nome, foto e data de nascimento.','Quiz do dinheiro':'Responda perguntas e ganhe pontos.','Cartão do mês':'Crie um cartão com suas conquistas. Não mostra valores.','Modo responsável':'Envie ao seu responsável tudo o que você anotou.','Conta e privacidade':'Senha, e-mail e opções para apagar dados.'};
+document.querySelectorAll('#app section').forEach(sec=>{
+  const h=sec.querySelector('h2');if(!h)return;
+  const t=sec.id==='sJogo'?'Seu nível sobe quando você usa o app e guarda dinheiro.':textos[h.textContent.trim()];if(!t)return;
+  const depois=h.parentElement===sec?h:h.parentElement;
+  const antigo=depois.nextElementSibling;
+  if((sec.id==='sResp'||sec.id==='sCard')&&antigo&&antigo.tagName==='P')antigo.remove();
+  const p=document.createElement('p');p.className='explica';p.textContent=t;depois.after(p);
+});
+/* modo responsável: só para menores de 18 */
+function menor(){
+  if(!user)return false;
+  if(user.nasc){const n=new Date(user.nasc+'T12:00'),h=new Date();let a=h.getFullYear()-n.getFullYear();if(h<new Date(h.getFullYear(),n.getMonth(),n.getDate()))a--;return a<18}
+  return !!(user.perfil&&user.perfil.idade==='<18');
+}
+const resp=el('sResp'),botao=el('rshare');
+botao.textContent='Enviar todos os meus gastos ao responsável';
+const aviso=document.createElement('p');aviso.textContent='Atenção: por você ter menos de 18 anos, o relatório leva cada entrada e gasto, com data e valor.';botao.before(aviso);
+const antes=render;
+render=function(){antes();resp.classList.toggle('maior',!menor())};
+if(user)resp.classList.toggle('maior',!menor());
+botao.onclick=async()=>{
+  if(!menor())return;
+  const dia=t=>t?new Date(t).toLocaleDateString('pt-BR'):'sem data';
+  const ord=l=>[...(l||[])].sort((a,b)=>a.t-b.t);
+  const l=['Relatório completo do Savvo'+(user.nome?' de '+user.nome:''),'Saldo disponível: '+R(disponivel()),'','GASTOS'];
+  ord(user.g).forEach(g=>l.push(dia(g.t)+' | '+(CATS[g.c]||'Outros')+(g.d?' ('+g.d+')':'')+' | '+R(g.v)));
+  l.push('','ENTRADAS');ord(user.e).forEach(e=>l.push(dia(e.t)+' | '+(e.d||'Entrada')+' | '+R(e.v)));
+  l.push('','GUARDADO');ord(user.gu).forEach(g=>{const q=(user.potes||[]).find(x=>x.id===g.p);l.push(dia(g.t)+' | '+(q?q.n:user.sn||'Meu sonho')+' | '+R(g.v))});
+  const text=l.join('\n');
+  try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);el('rmsg').textContent='Relatório copiado. Cole na conversa com seu responsável.'}}
+  catch(e){if(e.name!=='AbortError')el('rmsg').textContent=text}
+};
+/* cartão do mês com cara de cartão */
+el('cartao').onclick=()=>{
+  const c=document.createElement('canvas'),x=c.getContext('2d'),j=jogo();c.width=1080;c.height=1350;
+  const caixa=(a,b,w,h,r,cor)=>{x.fillStyle=cor;x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.fill()};
+  const t=(s,a,b,px,cor,al)=>{x.font='bold '+px+'px Manrope,sans-serif';x.fillStyle=cor||'#fff';x.textAlign=al||'left';x.fillText(s,a,b,920)};
+  x.fillStyle='#0E0B1D';x.fillRect(0,0,1080,1350);
+  const g=x.createLinearGradient(60,60,1020,660);g.addColorStop(0,'#5227FF');g.addColorStop(.55,'#5A3B8C');g.addColorStop(1,'#2A1E4D');
+  caixa(60,60,960,600,48,g);
+  x.save();x.clip();x.fillStyle='rgba(255,255,255,.1)';[[940,120,260],[880,620,190]].forEach(([a,b,r])=>{x.beginPath();x.arc(a,b,r,0,7);x.fill()});x.restore();
+  t('Savvo',120,170,72);t(new Date().toLocaleDateString('pt-BR',{month:'long',year:'numeric'}),960,160,36,'#E4E0F5','right');
+  caixa(120,240,120,90,16,'#E8C774');
+  const nivel=Math.floor(j.xp/200)+1;t('Nível '+nivel,120,470,110);
+  caixa(120,510,840,22,11,'rgba(255,255,255,.25)');caixa(120,510,Math.max(22,840*(j.xp%200)/200),22,11,'#fff');
+  t(j.xp+' XP',120,600,40,'#E4E0F5');t(user.nome||'',960,600,40,'#fff','right');
+  [[j.seq,'dias seguidos guardando'],[j.feitos,'desafios concluídos'],[j.dias,'dias com anotações']].forEach(([n,r],i)=>{
+    const y=710+i*200;caixa(60,y,960,170,32,'#191330');t(String(n),200,y+115,90,'#C9C2E3','center');t(r,340,y+102,44);
+  });
+  el('cimg').src=c.toDataURL('image/png');el('cimg').hidden=false;el('cmsg').textContent='Toque e segure a imagem para salvar ou compartilhar.';
+};
+})();
+</script>
+<!-- menu lateral com todas as funcoes -->
+<style>
+#gavbtn{width:auto;min-height:44px;margin:0;padding:6px 16px;font-weight:700}
+#gav{position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.6);visibility:hidden;opacity:0;transition:.25s}
+#gav.aberta{visibility:visible;opacity:1}
+#gav nav{height:100%;width:min(82vw,320px);overflow-y:auto;background:#191330;padding:calc(20px + env(safe-area-inset-top,0px)) 14px calc(30px + env(safe-area-inset-bottom,0px));transform:translateX(-100%);transition:transform .3s}
+#gav.aberta nav{transform:none}
+#gav h3{margin:20px 4px 8px;font-size:1rem;color:#C9C2E3}
+#gav nav button{display:block;text-align:left;min-height:44px;margin:0 0 6px;border-radius:14px}
+@media (prefers-reduced-motion:reduce){#gav,#gav nav{transition:none}}
+</style>
+<script>
+(()=>{
+const abre=document.createElement('button');abre.type='button';abre.id='gavbtn';abre.textContent='☰ Menu';abre.setAttribute('aria-expanded','false');
+document.querySelector('#app>.row').prepend(abre);
+const gav=document.createElement('div');gav.id='gav';const nav=document.createElement('nav');nav.setAttribute('aria-label','Todas as funções');gav.append(nav);document.body.append(gav);
+function fecha(){gav.classList.remove('aberta');abre.setAttribute('aria-expanded','false')}
+function botao(texto,acao){const b=document.createElement('button');b.type='button';b.className='sec';b.textContent=texto;b.onclick=acao;nav.append(b)}
+function monta(){
+  nav.textContent='';botao('✕ Fechar',fecha);
+  PAGINAS.forEach((p,i)=>{
+    const h=document.createElement('h3');h.textContent=p[0];nav.append(h);
+    [...secs].filter((sec,j)=>p[1].includes(j)).sort((a,b)=>a.compareDocumentPosition(b)&4?-1:1).forEach(sec=>{
+      const t=sec.querySelector('h2');if(!t||sec.classList.contains('maior'))return;
+      botao(sec.id==='sJogo'?'Meu nível':t.textContent.trim(),()=>{fecha();ir(i);if(i===4)preenche();setTimeout(()=>sec.scrollIntoView({behavior:'smooth'}),50)});
+    });
+  });
+}
+abre.onclick=e=>{e.stopPropagation();monta();gav.classList.add('aberta');abre.setAttribute('aria-expanded','true');nav.querySelector('button').focus()};
+gav.onclick=e=>{if(e.target===gav)fecha()};
+addEventListener('keydown',e=>{if(e.key==='Escape')fecha()});
 })();
 </script>
 </body>
