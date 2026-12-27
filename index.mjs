@@ -1,7 +1,16 @@
 const A="https://ep-sparkling-glitter-blagrj27.neonauth.c-17.us-east-1.aws.neon.tech/neondb/auth";
 const b=s=>Buffer.from(s,"base64url");
+const F="savvo-financas";
+async function doFirebase(h,p,s){
+const{kid,alg}=JSON.parse(b(h));if(alg!=="RS256")return;
+const{keys}=await(await fetch("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com")).json();
+const k=await crypto.subtle.importKey("jwk",keys.find(k=>k.kid===kid),{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["verify"]);
+if(!await crypto.subtle.verify("RSASSA-PKCS1-v1_5",k,b(s),Buffer.from(h+"."+p)))return;
+const c=JSON.parse(b(p)),agora=Date.now()/1000;
+if(c.exp>agora&&c.iat<=agora+60&&c.aud===F&&c.iss==="https://securetoken.google.com/"+F&&c.sub&&c.firebase?.sign_in_provider==="phone")return"fb:"+c.sub}
 async function quem(r){try{
 const[h,p,s]=(r.headers.get("authorization")||"").slice(7).split(".");
+if(JSON.parse(b(h)).alg==="RS256")return await doFirebase(h,p,s);
 const{kid}=JSON.parse(b(h));
 const{keys}=await(await fetch(A+"/.well-known/jwks.json")).json();
 const k=await crypto.subtle.importKey("jwk",keys.find(k=>k.kid===kid),{name:"Ed25519"},false,["verify"]);
