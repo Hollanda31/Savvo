@@ -630,7 +630,9 @@ react/cjs/react-jsx-runtime.production.js:
 <section id="sPerfil"><h2>Meu perfil</h2><div id="fotog" class="avatar"></div><label>Foto de perfil<input id="pfoto" type="file" accept="image/*"></label><label>Nome de usuário<input id="pnome" maxlength="30"></label><label>Data de nascimento<input id="pnasc" type="date"></label><p id="pidade"></p><button type="button" id="psalva">Salvar perfil</button><button type="button" class="sec" id="ptira">Remover foto</button><button type="button" class="sec" id="refaz">Refazer as perguntas</button><p id="pmsg" role="status"></p><h3>Recomeçar do zero</h3><p>Apaga gastos, entradas, metas, cofrinhos e o restante. Seu perfil é mantido. Não dá para desfazer.</p><button type="button" class="sec" id="zerar">Segure para apagar tudo</button></section>
 <section id="sQuiz"><h2>Quiz do dinheiro</h2><div id="quiz"></div></section>
 <section id="sResp"><h2>Modo responsável</h2><p>Você decide quando mostrar. O resumo leva só metas e cofrinhos, nunca seus gastos um a um.</p><button type="button" id="rshare">Compartilhar resumo com responsável</button><p id="rmsg" role="status"></p></section>
-<section id="sCard"><h2>Cartão do mês</h2><p>Só conquistas, sem valores.</p><button type="button" id="cartao">Criar cartão</button><img id="cimg" alt="Cartão do mês com suas conquistas" hidden style="width:100%;border-radius:18px"><p id="cmsg" role="status"></p></section>
+<section id="sCard"><h2>Meu cartão Savvo</h2><p>Só conquistas, sem valores. Toque no cartão para virar.</p>
+<div id="cartao" role="button" tabindex="0" aria-pressed="false"><div class="cv-giro"><div class="cv-face cv-frente"></div><div class="cv-face cv-verso"></div></div></div>
+<button type="button" id="csalva">Salvar imagem</button><p id="cmsg" role="status"></p></section>
 <section id="sPriv"><h2>Conta e privacidade</h2>
 <details><summary>Política de privacidade</summary><p>Guardamos o que você anota e seu perfil neste aparelho. Entrando com Google ou e-mail, esses dados também vão para um banco de dados na nuvem (Neon). O site é hospedado na Vercel, que conta visitas sem usar seu nome. Não vendemos dados nem mostramos anúncios. Você pode apagar seus dados abaixo. Se tiver menos de 18 anos, use com o conhecimento de um responsável.</p></details>
 <div id="confirma-email"><button type="button" class="sec" id="cenvia">Confirmar meu e-mail</button><div id="cpasso" hidden><input id="ccod" inputmode="numeric" autocomplete="one-time-code" placeholder="Código recebido" aria-label="Código recebido"><button type="button" id="cok">Confirmar</button></div></div>
@@ -1375,14 +1377,6 @@ $("rshare").onclick=async()=>{
   const text=l.join("\n");
   try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);$("rmsg").textContent="Resumo copiado."}}catch(e){if(e.name!=="AbortError")$("rmsg").textContent=text}
 };
-$("cartao").onclick=()=>{
-  const c=document.createElement("canvas"),x=c.getContext("2d"),j=jogo();c.width=1080;c.height=1350;
-  const g=x.createLinearGradient(0,0,0,1350);g.addColorStop(0,"#5A3B8C");g.addColorStop(1,"#0E0B1D");x.fillStyle=g;x.fillRect(0,0,1080,1350);x.textAlign="center";x.fillStyle="#fff";
-  const t=(txt,y,px)=>{x.font="bold "+px+"px sans-serif";x.fillText(txt,540,y)};
-  t("Savvo",180,110);t(new Date().toLocaleDateString("pt-BR",{month:"long",year:"numeric"}),270,48);
-  t("Nível "+(Math.floor(j.xp/200)+1),520,150);t(j.xp+" XP",610,56);t(j.seq+" dia(s) seguidos guardando",800,52);t(j.dias+" dia(s) com anotações",900,52);
-  $("cimg").src=c.toDataURL("image/png");$("cimg").hidden=false;$("cmsg").textContent="No iPhone, toque e segure a imagem para salvar ou compartilhar.";
-};
 $("cenvia").onclick=async()=>{
   if(!ehNuvem())return;const email=nuvem.slice(2);
   try{const a=await auth(),d=ok(await a.getSession());if(d&&d.user&&d.user.emailVerified)return $("privmsg").textContent="Seu e-mail já está confirmado.";
@@ -1691,25 +1685,7 @@ botao.onclick=async()=>{
   try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);el('rmsg').textContent='Relatório copiado. Cole na conversa com seu responsável.'}}
   catch(e){if(e.name!=='AbortError')el('rmsg').textContent=text}
 };
-/* cartão do mês com cara de cartão */
-el('cartao').onclick=()=>{
-  const c=document.createElement('canvas'),x=c.getContext('2d'),j=jogo();c.width=1080;c.height=1350;
-  const caixa=(a,b,w,h,r,cor)=>{x.fillStyle=cor;x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.fill()};
-  const t=(s,a,b,px,cor,al)=>{x.font='bold '+px+'px Manrope,sans-serif';x.fillStyle=cor||'#fff';x.textAlign=al||'left';x.fillText(s,a,b,920)};
-  x.fillStyle='#0E0B1D';x.fillRect(0,0,1080,1350);
-  const g=x.createLinearGradient(60,60,1020,660);g.addColorStop(0,'#5A3B8C');g.addColorStop(.55,'#5A3B8C');g.addColorStop(1,'#2A1E4D');
-  caixa(60,60,960,600,48,g);
-  x.save();x.clip();x.fillStyle='rgba(255,255,255,.1)';[[940,120,260],[880,620,190]].forEach(([a,b,r])=>{x.beginPath();x.arc(a,b,r,0,7);x.fill()});x.restore();
-  t('Savvo',120,170,72);t(new Date().toLocaleDateString('pt-BR',{month:'long',year:'numeric'}),960,160,36,'#E4E0F5','right');
-  caixa(120,240,120,90,16,'#E8C774');
-  const nivel=Math.floor(j.xp/200)+1;t('Nível '+nivel,120,470,110);
-  caixa(120,510,840,22,11,'rgba(255,255,255,.25)');caixa(120,510,Math.max(22,840*(j.xp%200)/200),22,11,'#fff');
-  t(j.xp+' XP',120,600,40,'#E4E0F5');t(user.nome||'',960,600,40,'#fff','right');
-  [[j.seq,'dias seguidos guardando'],[j.dias,'dias com anotações']].forEach(([n,r],i)=>{
-    const y=710+i*200;caixa(60,y,960,170,32,'#191330');t(String(n),200,y+115,90,'#C9C2E3','center');t(r,340,y+102,44);
-  });
-  el('cimg').src=c.toDataURL('image/png');el('cimg').hidden=false;el('cmsg').textContent='Toque e segure a imagem para salvar ou compartilhar.';
-};
+
 })();
 </script>
 <!-- menu lateral com todas as funcoes -->
@@ -1829,6 +1805,28 @@ html body #menu button b{font-weight:700}
 @media (min-width:700px){html body main{max-width:640px}}
 </style>
 
+<style>
+#cartao{aspect-ratio:1.586;max-width:420px;margin:12px auto;perspective:1000px;cursor:pointer;container-type:inline-size;-webkit-tap-highlight-color:transparent;--a:#7B45D6;--b:#2E1065;--t:#fff}
+#cartao:focus-visible{outline:2px solid #fff;outline-offset:4px;border-radius:5cqw}
+.cv-giro{position:relative;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,.7,.2,1)}
+#cartao[aria-pressed=true] .cv-giro{transform:rotateY(180deg)}
+.cv-face{position:absolute;inset:0;overflow:hidden;border-radius:5cqw;border:1px solid rgba(255,255,255,.45);background:linear-gradient(120deg,transparent 35%,rgba(255,255,255,.35) 48%,transparent 62%),linear-gradient(135deg,var(--a),var(--b));color:var(--t);font-weight:700;font-size:4cqw;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.cv-verso{transform:rotateY(180deg)}
+.cv-face span,.cv-face i{position:absolute;font-style:normal;white-space:nowrap}
+.cv-marca{left:7cqw;top:6cqw;font-size:8cqw;font-weight:800}
+.cv-cor{right:7cqw;top:8cqw}
+.cv-chip{left:7cqw;top:21cqw;width:13cqw;height:10cqw;border-radius:2cqw;border:1px solid #8a6a1f;background:repeating-linear-gradient(0deg,transparent 0 2.7cqw,#8a6a1f 2.7cqw 3cqw),linear-gradient(135deg,#FBE7A1,#C99A2E)}
+.cv-nivel{left:7cqw;top:35cqw;font-size:9cqw;font-weight:800;letter-spacing:.04em}
+.cv-nome{left:7cqw;bottom:6cqw;max-width:60cqw;overflow:hidden;text-overflow:ellipsis}
+.cv-xp{right:7cqw;bottom:6cqw}
+.cv-tarja{left:0;right:0;top:6cqw;height:11cqw;background:#111}
+.cv-dados{left:7cqw;top:21cqw;line-height:1.7}
+.cv-cores{left:7cqw;right:7cqw;bottom:12cqw;display:flex;gap:2cqw}
+.cv-cores b{flex:1;height:5cqw;border-radius:2cqw;border:1px solid rgba(255,255,255,.6)}
+.cv-cores b.atual{outline:2px solid var(--t);outline-offset:2px}
+.cv-prox{left:7cqw;bottom:4cqw;font-size:3.6cqw}
+@media (prefers-reduced-motion:reduce){.cv-giro{transition:none}}
+</style>
 <!-- cartao que muda de cor com o nivel e quiz em rodadas -->
 <script>
 (()=>{
@@ -1864,35 +1862,49 @@ pintaQuiz=function(){
   else if(feitas>=tudo.length){
     const p=q.querySelector('p');if(p)p.textContent='Você acertou todas as '+tudo.length+' perguntas. Volte depois, vamos trazer mais.'}
 };
-/* cores do cartao por faixa de nivel */
+/* cartao em 6 cores, uma por faixa de nivel: [nivel minimo, nome, cor clara, cor escura, texto] */
 const FAIXAS=[
-[1,'Roxo','#5A3B8C','#0E0B1D'],
-[3,'Azul','#2F5BEA','#08122E'],
-[5,'Verde','#1FA37A','#06231B'],
-[8,'Dourado','#E0A93B','#2B1C05'],
-[12,'Rosa','#E04F9A','#2B0620']];
-const faixa=n=>FAIXAS.filter(f=>n>=f[0]).pop();
-const antigo=el('cartao').onclick;
-el('cartao').onclick=function(e){
-  antigo.call(this,e);
-  const j=jogo(),nv=Math.floor(j.xp/200)+1,f=faixa(nv);
-  const c=document.createElement('canvas'),x=c.getContext('2d');c.width=1080;c.height=1350;
-  const g=x.createLinearGradient(0,0,0,1350);g.addColorStop(0,f[2]);g.addColorStop(1,f[3]);x.fillStyle=g;x.fillRect(0,0,1080,1350);
-  x.save();x.globalAlpha=.12;x.fillStyle='#fff';[[900,160,260],[140,1180,300]].forEach(([a,b,r])=>{x.beginPath();x.arc(a,b,r,0,7);x.fill()});x.restore();
-  x.textAlign='center';x.fillStyle='#fff';
-  const t=(txt,y,px)=>{x.font='bold '+px+'px Manrope,sans-serif';x.fillText(txt,540,y,960)};
-  t('Savvo',180,110);t(new Date().toLocaleDateString('pt-BR',{month:'long',year:'numeric'}),270,48);
-  t('Nível '+nv,520,150);t(j.xp+' XP',610,56);
-  x.font='bold 40px Manrope,sans-serif';x.fillStyle='rgba(255,255,255,.8)';x.fillText('Cartão '+f[1],540,690,960);x.fillStyle='#fff';
-  t(j.seq+' dia(s) seguidos guardando',800,52);t(j.dias+' dia(s) com anotações',900,52);
-  el('cimg').src=c.toDataURL('image/png');el('cimg').hidden=false;
+[1,'Roxo','#7B45D6','#2E1065','#fff'],
+[3,'Azul-ciano','#22D3EE','#0E5A8A','#fff'],
+[5,'Diamante','#F0FDFF','#9CC9F5','#0B2545'],
+[8,'Prata','#E5E7EB','#8B929E','#111827'],
+[12,'Dourado','#FBE08A','#B7831B','#2B1C05'],
+[16,'Verde esmeralda','#10B981','#044E37','#fff']];
+const dados=()=>{const j=jogo(),nv=Math.floor(j.xp/200)+1;return{j,nv,f:FAIXAS.filter(f=>nv>=f[0]).pop(),prox:FAIXAS.find(f=>f[0]>nv)}};
+const cartao=el('cartao');
+const poe=(onde,classe,texto)=>{const s=document.createElement('span');s.className=classe;s.textContent=texto||'';onde.append(s);return s};
+function pintaCartao(){
+  const{j,nv,f,prox}=dados(),[fr,vs]=cartao.querySelectorAll('.cv-face');
+  cartao.style.setProperty('--a',f[2]);cartao.style.setProperty('--b',f[3]);cartao.style.setProperty('--t',f[4]);
+  fr.textContent='';vs.textContent='';
+  poe(fr,'cv-marca','Savvo');poe(fr,'cv-cor',f[1]);poe(fr,'cv-chip');poe(fr,'cv-nivel','Nível '+nv);poe(fr,'cv-nome',user.nome||'');poe(fr,'cv-xp',j.xp+' XP');
+  poe(vs,'cv-tarja');
+  const d=poe(vs,'cv-dados',j.seq+' dia(s) seguidos guardando');d.append(document.createElement('br'),j.dias+' dia(s) com anotações');
+  const cores=poe(vs,'cv-cores');
+  FAIXAS.forEach(z=>{const b=document.createElement('b');b.style.background='linear-gradient(135deg,'+z[2]+','+z[3]+')';b.title=z[1];if(z===f)b.className='atual';cores.append(b)});
+  poe(vs,'cv-prox',prox?'Próxima cor: '+prox[1]+' no nível '+prox[0]:'Você chegou à cor mais rara');
+  cartao.setAttribute('aria-label','Cartão '+f[1]+', nível '+nv+', '+j.xp+' XP, '+j.seq+' dias seguidos guardando, '+j.dias+' dias com anotações. Toque para virar.');
+}
+const vira=()=>cartao.setAttribute('aria-pressed',cartao.getAttribute('aria-pressed')!=='true');
+cartao.onclick=vira;
+cartao.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();vira()}};
+el('csalva').onclick=()=>{
+  const{j,nv,f}=dados(),c=document.createElement('canvas'),x=c.getContext('2d');c.width=1080;c.height=681;
+  const g=x.createLinearGradient(0,0,1080,681);g.addColorStop(0,f[2]);g.addColorStop(1,f[3]);x.fillStyle=g;x.fillRect(0,0,1080,681);
+  const t=(s,a,b,px,al)=>{x.font='bold '+px+'px Manrope,sans-serif';x.fillStyle=f[4];x.textAlign=al||'left';x.fillText(s,a,b,650)};
+  t('Savvo',75,140,86);t(f[1],1005,135,43,'right');t('Nível '+nv,75,460,97);t(user.nome||'',75,615,43);t(j.xp+' XP',1005,615,43,'right');
+  x.fillStyle='#E8C774';x.fillRect(75,225,140,108);
+  c.toBlob(async b=>{const arq=new File([b],'cartao-savvo.png',{type:'image/png'});
+    try{if(navigator.canShare&&navigator.canShare({files:[arq]}))await navigator.share({files:[arq]});
+      else{const a=document.createElement('a');a.href=URL.createObjectURL(arq);a.download=arq.name;a.click();el('cmsg').textContent='Imagem salva.'}}
+    catch(e){if(e.name!=='AbortError')el('cmsg').textContent='Não consegui salvar a imagem.'}});
 };
-/* a tela do cartao mostra qual cor vem no proximo nivel */
-const dica=document.createElement('p');dica.className='explica';el('cartao').before(dica);
+/* mostra qual cor vem depois */
+const dica=document.createElement('p');dica.className='explica';cartao.before(dica);
 const antesRender=render;
 render=function(){antesRender();
-  const nv=Math.floor(jogo().xp/200)+1,f=faixa(nv),prox=FAIXAS.find(z=>z[0]>nv);
-  dica.textContent='Seu cartão está '+f[1].toLowerCase()+'.'+(prox?' No nível '+prox[0]+' ele fica '+prox[1].toLowerCase()+'.':' Você já tem a cor mais rara.');
+  const{f,prox}=dados();pintaCartao();
+  dica.textContent='Seu cartão está na cor '+f[1].toLowerCase()+'.'+(prox?' No nível '+prox[0]+' ele muda para '+prox[1].toLowerCase()+'.':' Você já tem a cor mais rara.');
 };
 if(user)render();
 })();
