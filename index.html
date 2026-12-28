@@ -211,7 +211,7 @@ button,button.sec,#sair{border-radius:12px;box-shadow:none;border:1px solid #3A3
 #menu button.ativo{background:rgba(139,124,199,.35);box-shadow:none}
 /* barra deslizante e fundo de volta */
 body::before,body::after{display:block;opacity:.55}
-#marcador{position:absolute;top:6px;bottom:6px;width:calc((100% - 28px)/5);left:calc(6px + var(--i,0)*((100% - 28px)/5 + 4px));border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(139,124,199,.45));border:1px solid rgba(255,255,255,.4);box-shadow:inset 0 1px 1px rgba(255,255,255,.7),0 4px 14px rgba(139,124,199,.45);transition:left .55s cubic-bezier(.3,1.35,.5,1);pointer-events:none}
+#marcador{position:absolute;top:6px;bottom:6px;width:calc((100% - 32px)/6);left:calc(6px + var(--i,0)*((100% - 32px)/6 + 4px));border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(139,124,199,.45));border:1px solid rgba(255,255,255,.4);box-shadow:inset 0 1px 1px rgba(255,255,255,.7),0 4px 14px rgba(139,124,199,.45);transition:left .55s cubic-bezier(.3,1.35,.5,1);pointer-events:none}
 #marcador.estica{animation:estica .55s ease}
 @keyframes estica{40%{transform:scaleX(1.45) scaleY(.88)}}
 #menu button,#menu button.ativo{position:relative;z-index:1;background:transparent;border-color:transparent;box-shadow:none}
@@ -1022,11 +1022,7 @@ $("termo").oninput=filtra;
   const b=$(id).querySelector("button:not([type=button])");b.classList.remove("feito");b.classList.add("carregando");
   setTimeout(()=>{b.classList.replace("carregando","feito");setTimeout(()=>b.classList.remove("feito"),900)},700);
 }));
-document.addEventListener("pointermove",e=>{
-  const b=e.target.closest&&e.target.closest("form button:not([type=button]),.grade button,#analisar");
-  if(!b)return;const r=b.getBoundingClientRect();
-  b.style.translate=(e.clientX-r.left-r.width/2)*.08+"px "+(e.clientY-r.top-r.height/2)*.25+"px";
-});
+
 ["pointerout","pointerup","pointercancel"].forEach(n=>document.addEventListener(n,e=>{const b=e.target.closest&&e.target.closest("button");if(b)b.style.translate=""}));
 const irAntes=ir;
 ir=function(i){irAntes(i);secs.forEach(s=>{if(!s.hidden){s.classList.add("revela");setTimeout(()=>s.classList.remove("revela"),750)}})};
@@ -1439,7 +1435,7 @@ PAGINAS[4][1].push(pos("sCard"),pos("sQuiz"),pos("sResp"),pos("sPriv"));
 function fechar(){$("menu").hidden=true;$("abrir").setAttribute("aria-expanded","false")}
 function ir(i){
   secs.forEach((s,j)=>s.hidden=!PAGINAS[i][1].includes(j));
-  $("titulo").textContent=PAGINAS[i][0];$("menu").querySelectorAll("button").forEach((b,j)=>b.classList.toggle("ativo",j===i));fechar();window.scrollTo(0,0);
+  $("titulo").textContent=PAGINAS[i][0];$("menu").querySelectorAll("button:not(#gavbtn)").forEach((b,j)=>b.classList.toggle("ativo",j===i));fechar();window.scrollTo(0,0);
 }
 PAGINAS.forEach((p,i)=>{const b=document.createElement("button");b.className="sec";const icones=["M4 11l8-7 8 7v9H4z","M3 7h18v11H3zM3 11h18","M5 21V4h13l-3 4 3 4H5","M5 8h14l-1 12H6zM9 8a3 3 0 016 0","M5 12h.1M12 12h.1M19 12h.1"],subs=["Seu mês em um olhar","Entradas, gastos e divisões","Metas, sonho e cofrinhos","Desejos e assinaturas","Aprender e exportar"];
   b.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icones[i]+'"/></svg><span><b>'+p[0]+'</b><small>'+subs[i]+'</small></span>';b.onclick=()=>ir(i);$("menu").append(b)});
@@ -1720,12 +1716,12 @@ botao.onclick=async()=>{
 </style>
 <script>
 (()=>{
-const abre=document.createElement('button');abre.type='button';abre.id='gavbtn';abre.textContent='☰ Menu';abre.setAttribute('aria-expanded','false');
-document.querySelector('#app>.row').prepend(abre);
+const abre=document.createElement('button');abre.type='button';abre.id='gavbtn';abre.setAttribute('aria-expanded','false');
+abre.innerHTML='<span aria-hidden="true">☰</span><b>Menu</b>';abre.className='sec';document.getElementById('menu').append(abre);
 const gav=document.createElement('div');gav.id='gav';const nav=document.createElement('nav');nav.setAttribute('aria-label','Todas as funções');gav.append(nav);document.body.append(gav);
 function fecha(){gav.classList.remove('aberta');abre.setAttribute('aria-expanded','false')}
 function botao(texto,acao,onde=nav){const b=document.createElement('button');b.type='button';b.className='sec';b.textContent=texto;b.onclick=acao;onde.append(b)}
-function b_ativo(){return [...document.querySelectorAll('#menu button')].findIndex(b=>b.classList.contains('ativo'))}
+function b_ativo(){return [...document.querySelectorAll('#menu button:not(#gavbtn)')].findIndex(b=>b.classList.contains('ativo'))}
 function monta(){
   nav.textContent='';botao('✕ Fechar',fecha);
   PAGINAS.forEach((p,i)=>{
@@ -1737,6 +1733,7 @@ function monta(){
   });
 }
 abre.onclick=e=>{e.stopPropagation();monta();gav.classList.add('aberta');abre.setAttribute('aria-expanded','true');nav.querySelector('button').focus()};
+document.getElementById('menu').addEventListener('click',e=>{if(!e.target.closest('#gavbtn'))fecha()});
 gav.onclick=e=>{if(e.target===gav)fecha()};
 addEventListener('keydown',e=>{if(e.key==='Escape')fecha()});
 })();
@@ -2034,6 +2031,22 @@ else{const ver=new IntersectionObserver(v=>v.forEach(x=>{if(x.isIntersecting){ve
 <style>
 html body main section .destaque,html body main section .grade>div{border:1px solid #6d4bc4!important;border-radius:16px!important;padding:16px!important}
 html body main section .grade{gap:10px}
+</style>
+<!-- botao do menu dentro da barra de vidro -->
+<style>
+html body #menu #gavbtn{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;margin:0;padding:8px 0;position:relative;z-index:1;min-height:48px;background:transparent!important;border:0!important;border-radius:999px!important}
+html body #menu #gavbtn span{font-size:1.2rem;line-height:1}
+html body #menu #gavbtn b{font-size:.66rem;font-weight:600}
+</style>
+<!-- botoes mais fluidos -->
+<style>
+html body button{transition:transform .15s ease-out,background-color .15s!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+html body button:active{transform:scale(.97)!important;transition-duration:.06s!important}
+html body button{translate:none!important}
+html body #menu{will-change:transform;transform:translateZ(0)}
+html body #marcador{transition:left .35s cubic-bezier(.3,1.2,.5,1)!important;will-change:left}
+html body .bar i::after,html body body::before,html body body::after{animation:none!important}
+html body main section{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 </style>
 </body>
 </html>
