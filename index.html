@@ -1725,13 +1725,15 @@ const gav=document.createElement('div');gav.id='gav';const nav=document.createEl
 function fecha(){gav.classList.remove('aberta');abre.setAttribute('aria-expanded','false')}
 function botao(texto,acao,onde=nav){const b=document.createElement('button');b.type='button';b.className='sec';b.textContent=texto;b.onclick=acao;onde.append(b)}
 function b_ativo(){return [...document.querySelectorAll('#menu button:not(#gavbtn)')].findIndex(b=>b.classList.contains('ativo'))}
+const EMOJI={'Início':'🏠','Dinheiro':'💰','Metas':'🎯','Compras':'🛍️','Mais':'✨','Seu mês em um olhar':'📊','Inteligência financeira':'🧠','Dinheiro que entrou (variado)':'💵','Anotar um gasto':'✍️','Pra onde foi':'🔎','Histórico completo':'🗂️','Estudo do primeiro mês':'📅','Meu sonho':'🌟','Meus cofrinhos':'🐷','Desafios de 7 dias':'🔥','Meu nível':'🏆','Posso comprar?':'🤔','Lista de desejos':'🎁','Assinaturas':'🔁','Resumo do mês':'🧾','Dividir a conta':'➗','Aprender':'📚','Exportar dados':'📤','Meu perfil':'👤','Meu cartão Savvo':'💳','Quiz do dinheiro':'❓','Modo responsável':'🛡️','Conta e privacidade':'🔒'};
+const com=n=>(EMOJI[n]||'🔹')+'  '+n;
 function monta(){
   nav.textContent='';botao('✕ Fechar',fecha);
   PAGINAS.forEach((p,i)=>{
-    const d=document.createElement('details'),h=document.createElement('summary');d.name='gav';d.open=b_ativo()===i;h.textContent=p[0];d.append(h);nav.append(d);
+    const d=document.createElement('details'),h=document.createElement('summary');d.name='gav';d.open=b_ativo()===i;h.textContent=com(p[0]);d.append(h);nav.append(d);
     [...secs].filter((sec,j)=>p[1].includes(j)).sort((a,b)=>a.compareDocumentPosition(b)&4?-1:1).forEach(sec=>{
       const t=sec.querySelector('h2');if(!t||sec.classList.contains('maior'))return;
-      botao(sec.id==='sJogo'?'Meu nível':t.textContent.trim(),()=>{fecha();ir(i);if(i===4)preenche();setTimeout(()=>sec.scrollIntoView({behavior:'smooth'}),50)},d);
+      botao(com(sec.id==='sJogo'?'Meu nível':t.textContent.trim()),()=>{fecha();ir(i);if(i===4)preenche();setTimeout(()=>sec.scrollIntoView({behavior:'smooth'}),50)},d);
     });
   });
 }
@@ -2050,6 +2052,12 @@ html body #menu{will-change:transform;transform:translateZ(0)}
 html body #marcador{transition:left .35s cubic-bezier(.3,1.2,.5,1)!important;will-change:left}
 html body .bar i::after,html body body::before,html body body::after{animation:none!important}
 html body main section{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+</style>
+<!-- menu lateral com fundo preto -->
+<style>
+html body #gav nav{background:#000!important;border-color:#222!important}
+html body #gav nav details[open]{background:#111!important}
+html body #gav nav details>summary{border-bottom-color:#222!important}
 </style>
 </body>
 </html>
