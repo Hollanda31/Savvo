@@ -1259,8 +1259,9 @@ async function porEmail(){
     const d=ok(await a.getSession());
     if(d&&d.user)await abrirConta(d.user,senha);else pedirCodigo(email,senha);
   }catch(e){console.error(e);
+    if(criando&&/ALREADY_EXISTS/i.test(e.code||"")){pedirCodigo(email,senha);await reenviar();return}
     if(!criando&&(e.code==="EMAIL_NOT_VERIFIED"||/not verified/i.test(e.message||""))){pedirCodigo(email,senha);await reenviar();return}
-    aviso(criando?"Não consegui criar a conta. Talvez este e-mail já esteja cadastrado.":"Não consegui entrar. Confira o e-mail e a senha.")}
+    aviso(criando?"Não consegui criar a conta agora. Tente de novo.":"Não consegui entrar. Confira o e-mail e a senha.")}
   finally{enviar.disabled=false}
 }
 // verificação de e-mail com código
@@ -1271,7 +1272,7 @@ $("msg").before(fv);
 function pedirCodigo(email,senha){
   pendente={email,senha};$("fl").hidden=true;fv.hidden=false;fv.reset();
   caixaLogin.querySelectorAll("details").forEach(d=>d.hidden=true);
-  titLogin.textContent="Confirme seu e-mail";txtLogin.textContent="Digite o código enviado para "+email+". Veja também o spam.";aviso("");
+  titLogin.textContent="Confirme seu e-mail";txtLogin.textContent="Digite o código enviado para "+email+". Veja também o spam. Se você já tinha conta, volte e toque em Entrar.";aviso("");
 }
 async function reenviar(){
   $("vre").disabled=true;aviso("Enviando…");
@@ -1394,9 +1395,27 @@ $("sair").addEventListener("click",()=>{
   const k=nuvem,u=user;db.ultima=null;gravar();
   if(k&&u&&u.limpa&&carga(k)===enviado){clearTimeout(espera);setTimeout(()=>esquece(k))}
 },true);
+const fa=document.createElement("form");fa.hidden=true;
+fa.innerHTML='<input id="ac" autocomplete="one-time-code" required><button>Confirmar e apagar</button><button type="button" class="sec">Cancelar</button>';
+$("apagatudo").after(fa);
+const emailDaConta=()=>ehNuvem()&&EMAIL.test(nuvem.slice(2))?nuvem.slice(2):"";
+const fechaApaga=()=>{fa.hidden=true;fa.reset();$("privmsg").textContent=""};
+fa.querySelector(".sec").onclick=fechaApaga;$("sair").addEventListener("click",fechaApaga);
 segurar($("apagatudo"),async()=>{
-  const k=Object.keys(db).find(k=>db[k]===user);if(!k)return;
+  const email=emailDaConta();
   try{
+    if(email)ok(await (await auth()).emailOtp.sendVerificationOtp({email,type:"email-verification"}));
+    fa.reset();fa.hidden=false;$("ac").placeholder=email?"Código do e-mail":"Digite APAGAR";$("ac").setAttribute("aria-label",$("ac").placeholder);
+    $("privmsg").textContent=email?"Para confirmar que é você, digite o código que enviamos ao seu e-mail.":"Para confirmar, digite APAGAR.";
+  }catch(e){console.error(e);$("privmsg").textContent="Não consegui enviar o código. Nada foi apagado."}
+});
+fa.onsubmit=async ev=>{
+  ev.preventDefault();
+  const k=Object.keys(db).find(k=>db[k]===user);if(!k)return;
+  const email=emailDaConta(),valor=$("ac").value.trim();
+  if(!email&&valor.toUpperCase()!=="APAGAR")return $("privmsg").textContent="Digite APAGAR para confirmar.";
+  try{
+    if(email){try{ok(await (await auth()).emailOtp.verifyEmail({email,otp:valor}))}catch(e){console.error(e);return $("privmsg").textContent="Código inválido ou vencido. Nada foi apagado."}}
     if(ehNuvem()){
       clearTimeout(espera);await fila;
       const c=db[k],r=await chamar(JSON.stringify({versao:c.v||0,dados:{nome:c.nome,renda:0,g:[],e:[],gu:[],metas:null,sn:"",sv:0}}),k);
@@ -1404,7 +1423,7 @@ segurar($("apagatudo"),async()=>{
     }
     $("sair").click();setTimeout(()=>{esquece(k);$("msg").textContent="Seus dados foram apagados."},50);
   }catch(e){console.error(e);$("privmsg").textContent="Não consegui apagar na nuvem. Nada foi apagado. Confira a internet e tente de novo."}
-});
+};
 // sem internet: abre a última conta e envia quando voltar
 addEventListener("online",async()=>{if(ehNuvem()){await sincronizar(nuvem);render()}});
 setTimeout(()=>{if(!user&&!navigator.onLine&&db.ultima&&db[db.ultima]){nuvem=db.ultima;entrar(db.ultima)}});
@@ -2011,5 +2030,10 @@ else{const ver=new IntersectionObserver(v=>v.forEach(x=>{if(x.isIntersecting){ve
   itens.forEach(i=>ver.observe(i))}
 })();
 </script>
+<!-- bordas para separar os blocos do resumo -->
+<style>
+html body main section .destaque,html body main section .grade>div{border:1px solid #6d4bc4!important;border-radius:16px!important;padding:16px!important}
+html body main section .grade{gap:10px}
+</style>
 </body>
 </html>
