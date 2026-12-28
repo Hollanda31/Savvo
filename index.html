@@ -211,7 +211,7 @@ button,button.sec,#sair{border-radius:12px;box-shadow:none;border:1px solid #3A3
 #menu button.ativo{background:rgba(139,124,199,.35);box-shadow:none}
 /* barra deslizante e fundo de volta */
 body::before,body::after{display:block;opacity:.55}
-#marcador{position:absolute;top:6px;bottom:6px;width:calc((100% - 32px)/6);left:calc(6px + var(--i,0)*((100% - 32px)/6 + 4px));border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(139,124,199,.45));border:1px solid rgba(255,255,255,.4);box-shadow:inset 0 1px 1px rgba(255,255,255,.7),0 4px 14px rgba(139,124,199,.45);transition:left .55s cubic-bezier(.3,1.35,.5,1);pointer-events:none}
+#marcador{position:absolute;top:6px;bottom:6px;width:calc((100% - 32px)/6);left:calc(6px + (var(--i,0) + 1)*((100% - 32px)/6 + 4px));border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(139,124,199,.45));border:1px solid rgba(255,255,255,.4);box-shadow:inset 0 1px 1px rgba(255,255,255,.7),0 4px 14px rgba(139,124,199,.45);transition:left .55s cubic-bezier(.3,1.35,.5,1);pointer-events:none}
 #marcador.estica{animation:estica .55s ease}
 @keyframes estica{40%{transform:scaleX(1.45) scaleY(.88)}}
 #menu button,#menu button.ativo{position:relative;z-index:1;background:transparent;border-color:transparent;box-shadow:none}
@@ -1706,18 +1706,21 @@ botao.onclick=async()=>{
 <!-- menu lateral com todas as funcoes -->
 <style>
 #gavbtn{width:auto;min-height:44px;margin:0;padding:6px 16px;font-weight:700}
-#gav{position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.6);visibility:hidden;opacity:0;transition:.25s}
-#gav.aberta{visibility:visible;opacity:1}
-#gav nav{height:100%;width:min(82vw,320px);overflow-y:auto;background:#191330;padding:calc(20px + env(safe-area-inset-top,0px)) 14px calc(30px + env(safe-area-inset-bottom,0px));transform:translateX(-100%);transition:transform .3s}
+#gav{position:fixed;inset:0;z-index:45;background:rgba(10,6,24,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);visibility:hidden;opacity:0;transition:opacity .3s,visibility 0s .45s}
+#gav.aberta{visibility:visible;opacity:1;transition:opacity .3s,visibility 0s}
+#gav nav>*{opacity:0;transform:translateX(-18px)}
+#gav.aberta nav>*{animation:gav-entra .45s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(.08s + var(--n,0)*.05s)}
+@keyframes gav-entra{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+#gav nav{height:100%;width:min(82vw,320px);overflow-y:auto;background:#191330;padding:calc(20px + env(safe-area-inset-top,0px)) 14px calc(30px + env(safe-area-inset-bottom,0px));transform:translateX(-105%);transition:transform .45s cubic-bezier(.22,1,.36,1);border-radius:0 28px 28px 0;box-shadow:12px 0 40px rgba(0,0,0,.5)}
 #gav.aberta nav{transform:none}
 #gav h3{margin:20px 4px 8px;font-size:1rem;color:#C9C2E3}
 #gav nav button{display:block;text-align:left;min-height:44px;margin:0 0 6px;border-radius:14px}
-@media (prefers-reduced-motion:reduce){#gav,#gav nav{transition:none}}
+@media (prefers-reduced-motion:reduce){#gav,#gav nav{transition:none}#gav nav>*{opacity:1;transform:none}#gav.aberta nav>*{animation:none}}
 </style>
 <script>
 (()=>{
 const abre=document.createElement('button');abre.type='button';abre.id='gavbtn';abre.setAttribute('aria-expanded','false');
-abre.innerHTML='<span aria-hidden="true">☰</span><b>Menu</b>';abre.className='sec';document.getElementById('menu').append(abre);
+abre.innerHTML='<span aria-hidden="true">☰</span><b>Menu</b>';abre.className='sec';document.getElementById('menu').prepend(abre);
 const gav=document.createElement('div');gav.id='gav';const nav=document.createElement('nav');nav.setAttribute('aria-label','Todas as funções');gav.append(nav);document.body.append(gav);
 function fecha(){gav.classList.remove('aberta');abre.setAttribute('aria-expanded','false')}
 function botao(texto,acao,onde=nav){const b=document.createElement('button');b.type='button';b.className='sec';b.textContent=texto;b.onclick=acao;onde.append(b)}
@@ -1732,7 +1735,7 @@ function monta(){
     });
   });
 }
-abre.onclick=e=>{e.stopPropagation();monta();gav.classList.add('aberta');abre.setAttribute('aria-expanded','true');nav.querySelector('button').focus()};
+abre.onclick=e=>{e.stopPropagation();monta();[...nav.children].forEach((c,i)=>c.style.setProperty('--n',i));gav.classList.add('aberta');abre.setAttribute('aria-expanded','true');nav.querySelector('button').focus()};
 document.getElementById('menu').addEventListener('click',e=>{if(!e.target.closest('#gavbtn'))fecha()});
 gav.onclick=e=>{if(e.target===gav)fecha()};
 addEventListener('keydown',e=>{if(e.key==='Escape')fecha()});

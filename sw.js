@@ -1,5 +1,5 @@
 // rede primeiro; usa a copia so quando nao ha internet
-const C="savvo-28",CDN=["https://cdn.jsdelivr.net","https://fonts.googleapis.com","https://fonts.gstatic.com"];
+const C="savvo-29",CDN=["https://cdn.jsdelivr.net","https://fonts.googleapis.com","https://fonts.gstatic.com"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(["/","/icone.png","/manifest.json","/silk.js","/silk.css"])));self.skipWaiting()});
 self.addEventListener("activate",e=>e.waitUntil(clients.claim()));
 self.addEventListener("fetch",e=>{
