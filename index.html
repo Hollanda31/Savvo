@@ -2063,5 +2063,11 @@ html body #gav nav details>summary{border-bottom-color:#222!important}
 <style>
 #gav nav .ic{width:20px;height:20px;margin-right:12px;vertical-align:-4px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 </style>
+<!-- seta de expandir do menu -->
+<style>
+html body #gav nav details>summary::after{content:"";width:9px;height:9px;font-size:0;border-right:2px solid #fff;border-bottom:2px solid #fff;border-radius:1px;transform:rotate(45deg) translate(-2px,-2px);transition:transform .3s cubic-bezier(.22,1,.36,1)}
+html body #gav nav details[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px)}
+@media (prefers-reduced-motion:reduce){html body #gav nav details>summary::after{transition:none}}
+</style>
 </body>
 </html>
