@@ -1725,15 +1725,15 @@ const gav=document.createElement('div');gav.id='gav';const nav=document.createEl
 function fecha(){gav.classList.remove('aberta');abre.setAttribute('aria-expanded','false')}
 function botao(texto,acao,onde=nav){const b=document.createElement('button');b.type='button';b.className='sec';b.textContent=texto;b.onclick=acao;onde.append(b)}
 function b_ativo(){return [...document.querySelectorAll('#menu button:not(#gavbtn)')].findIndex(b=>b.classList.contains('ativo'))}
-const EMOJI={'Início':'🏠','Dinheiro':'💰','Metas':'🎯','Compras':'🛍️','Mais':'✨','Seu mês em um olhar':'📊','Inteligência financeira':'🧠','Dinheiro que entrou (variado)':'💵','Anotar um gasto':'✍️','Pra onde foi':'🔎','Histórico completo':'🗂️','Estudo do primeiro mês':'📅','Meu sonho':'🌟','Meus cofrinhos':'🐷','Desafios de 7 dias':'🔥','Meu nível':'🏆','Posso comprar?':'🤔','Lista de desejos':'🎁','Assinaturas':'🔁','Resumo do mês':'🧾','Dividir a conta':'➗','Aprender':'📚','Exportar dados':'📤','Meu perfil':'👤','Meu cartão Savvo':'💳','Quiz do dinheiro':'❓','Modo responsável':'🛡️','Conta e privacidade':'🔒'};
-const com=n=>(EMOJI[n]||'🔹')+'  '+n;
+const ICONES={"Início": "M3 11l9-8 9 8v10H3z", "Dinheiro": "M2 6h20v12H2zM12 9a3 3 0 100 6 3 3 0 000-6", "Metas": "M12 3a9 9 0 100 18 9 9 0 000-18M12 8a4 4 0 100 8 4 4 0 000-8", "Compras": "M5 8h14l-1 13H6zM9 8a3 3 0 016 0", "Mais": "M5 12h.1M12 12h.1M19 12h.1", "Seu mês em um olhar": "M4 20V10M10 20V4M16 20v-7M2 20h20", "Inteligência financeira": "M9 18h6M10 22h4M12 2a7 7 0 00-4 13v3h8v-3a7 7 0 00-4-13", "Dinheiro que entrou (variado)": "M12 3v12M7 10l5 5 5-5M4 21h16", "Anotar um gasto": "M4 20l4-1L20 7l-3-3L5 16z", "Pra onde foi": "M11 4a7 7 0 100 14 7 7 0 000-14M16 16l5 5", "Histórico completo": "M12 3a9 9 0 100 18 9 9 0 000-18M12 7v5l3 2", "Estudo do primeiro mês": "M4 5h16v16H4zM4 10h16M8 3v4M16 3v4", "Meu sonho": "M12 3l3 6 6 1-4.500 4 1 7-5.500-3-5.500 3 1-7L3 10l6-1z", "Meus cofrinhos": "M4 7h16v13H4zM9 11h6M7 7V4h10v3", "Desafios de 7 dias": "M5 21V4h13l-3 4 3 4H5", "Meu nível": "M7 4h10v5a5 5 0 01-10 0zM12 14v6M8 20h8M7 6H4v2l3 2M17 6h3v2l-3 2", "Posso comprar?": "M12 3a9 9 0 100 18 9 9 0 000-18M8 12l3 3 5-6", "Lista de desejos": "M12 20L4 12a5 5 0 018-6 5 5 0 018 6z", "Assinaturas": "M4 11a8 8 0 0114-4l2 2M20 4v5h-5M20 13a8 8 0 01-14 4l-2-2M4 20v-5h5", "Resumo do mês": "M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6", "Dividir a conta": "M5 12h14M12 6h.1M12 18h.1", "Aprender": "M3 5h7l2 2 2-2h7v14h-7l-2 2-2-2H3zM12 7v14", "Exportar dados": "M12 15V3M7 8l5-5 5 5M4 14v7h16v-7", "Meu perfil": "M12 4a4 4 0 100 8 4 4 0 000-8M4 21c1-7 15-7 16 0", "Meu cartão Savvo": "M2 5h20v14H2zM2 10h20M5 15h5", "Quiz do dinheiro": "M9 9a3 3 0 115 2c-2 1-2 2-2 3M12 18h.1", "Modo responsável": "M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z", "Conta e privacidade": "M5 11h14v10H5zM8 11V7a4 4 0 018 0v4"};
+const poeIcone=(el,n)=>el.insertAdjacentHTML('afterbegin','<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="'+(ICONES[n]||'M12 12h.1')+'"/></svg>');
 function monta(){
   nav.textContent='';botao('✕ Fechar',fecha);
   PAGINAS.forEach((p,i)=>{
-    const d=document.createElement('details'),h=document.createElement('summary');d.name='gav';d.open=b_ativo()===i;h.textContent=com(p[0]);d.append(h);nav.append(d);
+    const d=document.createElement('details'),h=document.createElement('summary');d.name='gav';d.open=b_ativo()===i;h.textContent=p[0];poeIcone(h,p[0]);d.append(h);nav.append(d);
     [...secs].filter((sec,j)=>p[1].includes(j)).sort((a,b)=>a.compareDocumentPosition(b)&4?-1:1).forEach(sec=>{
       const t=sec.querySelector('h2');if(!t||sec.classList.contains('maior'))return;
-      botao(com(sec.id==='sJogo'?'Meu nível':t.textContent.trim()),()=>{fecha();ir(i);if(i===4)preenche();setTimeout(()=>sec.scrollIntoView({behavior:'smooth'}),50)},d);
+      const nome=sec.id==='sJogo'?'Meu nível':t.textContent.trim();botao(nome,()=>{fecha();ir(i);if(i===4)preenche();setTimeout(()=>sec.scrollIntoView({behavior:'smooth'}),50)},d);poeIcone(d.lastChild,nome);
     });
   });
 }
@@ -2059,9 +2059,9 @@ html body #gav nav{background:#000!important;border-color:#222!important}
 html body #gav nav details[open]{background:#111!important}
 html body #gav nav details>summary{border-bottom-color:#222!important}
 </style>
-<!-- emojis do menu em preto e branco -->
+<!-- simbolos do menu -->
 <style>
-html body #gav nav summary,html body #gav nav button{filter:grayscale(1) brightness(1.2)}
+#gav nav .ic{width:20px;height:20px;margin-right:12px;vertical-align:-4px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </body>
 </html>
