@@ -1,1 +1,0 @@
-Salve aqui o componente como split-field.tsx (o primeiro bloco de código da sua mensagem, inteiro).
