@@ -2156,5 +2156,123 @@ html body #app>h3.grupo{margin:20px 0 16px}
 html body #app>.hero{margin-bottom:36px}
 }
 </style>
+<!-- 200 perguntas no quiz e botao sair no canto -->
+<style>
+@media (min-width:900px){
+html body #app:not([hidden]) #sair{position:fixed;top:calc(16px + env(safe-area-inset-top,0px));left:20px;z-index:31;width:auto;margin:0;padding:10px 22px}
+}
+</style>
+<script>
+(()=>{
+if(typeof QUIZ==='undefined'||QUIZ.length>=200)return;
+/* [pergunta, resposta certa, resposta errada] */
+const TEORIA=`O que é um orçamento?|Um plano do que entra e do que sai|Uma dívida com o banco
+Qual vem primeiro no mês?|Separar o que vai guardar|Gastar e guardar o que sobrar
+Uma despesa fixa é:|A que se repete todo mês, como internet|Um presente de aniversário
+Uma despesa variável é:|A que muda, como lanches|A mensalidade de valor igual
+Antes de comprar por impulso, o melhor é:|Esperar alguns dias|Comprar logo antes que acabe
+Necessidade é:|Algo que você precisa para viver ou estudar|Qualquer coisa que está na moda
+O que são juros?|O preço de usar dinheiro emprestado|Um desconto da loja
+Atrasar uma conta costuma:|Gerar multa e juros|Dar desconto
+O cheque especial é:|Um empréstimo caro|Um bônus do banco
+Inflação significa que:|Os preços sobem com o tempo|O salário sempre dobra
+Com inflação, o dinheiro parado:|Compra menos com o tempo|Compra mais com o tempo
+Poupar serve para:|Ter segurança e realizar planos|Pagar mais juros
+Pix enviado para a pessoa errada:|Pode ser difícil de recuperar|Volta sozinho na hora
+Antes de confirmar um Pix, confira:|O nome de quem vai receber|A cor do aplicativo
+Alguém promete dobrar seu dinheiro em um dia. Isso é:|Provável golpe|Um bom investimento
+Sua senha do banco deve ser:|Secreta e diferente das outras|Igual em todos os sites
+Um link estranho chega por mensagem. Você:|Não clica e confere no app oficial|Clica para ver o que é
+Um código chega por SMS e alguém pede. Você:|Não passa para ninguém|Envia para ajudar
+Comprar usado em bom estado pode:|Economizar dinheiro|Sempre sair mais caro
+Comparar preços antes de comprar:|Ajuda a gastar menos|Não muda nada
+Frete grátis exigindo gastar mais:|Só vale se você precisava dos itens|Sempre vale a pena
+Uma assinatura que você não usa deve ser:|Cancelada|Mantida por garantia
+A fatura do cartão deve ser paga:|Inteira e até o vencimento|Só o mínimo, sempre
+Parcelar várias compras pode:|Comprometer os próximos meses|Aumentar seu salário
+Uma meta boa tem:|Valor e prazo definidos|Apenas vontade
+Se gastou demais este mês, o melhor é:|Rever os gastos e ajustar o plano|Desistir de anotar
+Emprestar seu nome para a compra de outra pessoa:|É arriscado, a dívida fica com você|Não traz risco algum
+Investimento com retorno alto costuma ter:|Mais risco|Nenhum risco
+Antes de investir, é bom ter:|Uma reserva de emergência|Várias parcelas abertas
+A reserva de emergência deve ficar:|Onde dá para sacar rápido|Presa por muitos anos
+Guardar para vários objetivos fica mais fácil com:|Cofrinhos separados|Tudo misturado
+Ir ao mercado com lista:|Evita compras desnecessárias|Faz gastar mais
+Ir ao mercado com fome costuma:|Fazer comprar mais|Fazer economizar
+A nota fiscal serve para:|Comprovar a compra e a garantia|Ganhar juros
+Desperdiçar energia em casa:|Aumenta a conta de luz|Não altera a conta
+Gastar para impressionar os outros:|Pode atrapalhar suas metas|É uma forma de poupar
+Extrato bancário mostra:|Entradas e saídas da conta|A previsão do tempo
+Saldo é:|O que há disponível na conta|O total já gasto na vida
+Renda é:|O dinheiro que você recebe|A dívida do cartão
+Dívida com juros altos deve ser:|Paga com prioridade|Deixada por último`.split('\n').map(l=>l.split('|'));
+const R=v=>'R$ '+v.toLocaleString('pt-BR',{maximumFractionDigits:2});
+const CONTAS=[
+k=>{const v=20+5*k,n=3+k%6;return['Guardando '+R(v)+' por mês, em '+n+' meses você terá:',R(v*n),R(v*(n-1))]},
+k=>{const v=25+5*k,n=4+k%5;return['Para juntar '+R(v*n)+' guardando '+R(v)+' por mês, são precisos:',n+' meses',(n+2)+' meses']},
+k=>{const p=60+20*k,d=10+5*(k%4);return[R(p)+' com '+d+'% de desconto saem por:',R(p*(100-d)/100),R(p-d)]},
+k=>{const n=3+k%8,v=30+5*k;return['Uma compra em '+n+' parcelas de '+R(v)+' custa no total:',R(n*v),R((n-1)*v)]},
+k=>{const n=4+k%6,v=40+5*k,a=n*v-20;return['O que sai mais barato?',R(a)+' à vista',n+' parcelas de '+R(v)]},
+k=>{const r=300+50*k,g=120+30*k;return['Você recebe '+R(r)+' e gasta '+R(g)+'. Quanto sobra?',R(r-g),R(r-g+50)]},
+k=>{const v=15+3*k;return['Uma assinatura de '+R(v)+' por mês custa em um ano:',R(v*12),R(v*10)]},
+k=>{const n=2+k%5,v=18+4*k;return['Uma conta de '+R(n*v)+' dividida entre '+n+' pessoas dá para cada uma:',R(v),R(v+5)]},
+k=>{const r=250+50*k;return['Guardar 10% de '+R(r)+' é guardar:',R(r/10),R(r/100)]}
+];
+const vistas=new Set(QUIZ.map(p=>p[0]+p[1].join()));
+let t=0,c=0,k=0;
+while(QUIZ.length<200&&k<60){
+  let q;
+  if(c%4===0&&t<TEORIA.length)q=TEORIA[t++];
+  else{k=Math.floor(c/CONTAS.length);q=CONTAS[c%CONTAS.length](k)}
+  c++;
+  const certa=QUIZ.length%3===1?1:0,ops=certa?[q[2],q[1]]:[q[1],q[2]];
+  const chave=q[0]+ops.join();
+  if(!vistas.has(chave)){vistas.add(chave);QUIZ.push([q[0],ops,certa])}
+}
+if(user)render();
+})();
+</script>
+<!-- quiz em card, uma tentativa por pergunta -->
+<style>
+#quiz .qz{display:flex;flex-direction:column;gap:12px;padding:22px;border-radius:20px;background:#0e0b1d;border:1px solid #6d4bc4}
+#quiz .qz-topo{display:flex;justify-content:space-between;font-size:.82rem;font-weight:700;color:#C9C2E3}
+#quiz .qz-barra{height:6px;border-radius:9px;background:#2a1e4d;overflow:hidden}
+#quiz .qz-barra i{display:block;height:100%;background:#7c5cff}
+#quiz .qz h3{margin:4px 0;font-size:1.15rem;line-height:1.4;color:#fff}
+html body #quiz .qz button{width:100%;margin:0;padding:14px 16px;text-align:left;border:1px solid #5227FF!important;background:#1e1040!important}
+html body #quiz .qz button.certa{background:#0f6b46!important;border-color:#4be38a!important}
+html body #quiz .qz button.errada{background:#7a1f2e!important;border-color:#ff7a8a!important}
+html body #quiz .qz button:disabled{opacity:1;cursor:default}
+#quiz .qz-aviso{margin:0;min-height:1.4em;font-weight:700}
+</style>
+<script>
+(()=>{
+let espera;
+pintaQuiz=function(){
+  const q=document.getElementById('quiz'),certas=user.quiz||[],erradas=user.quizErr||[];
+  const feitas=new Set([...certas,...erradas]),n=feitas.size,i=QUIZ.findIndex((_,k)=>!feitas.has(k));
+  clearTimeout(espera);q.textContent='';
+  const card=document.createElement('div');card.className='qz';q.append(card);
+  const cria=(tag,cls,txt)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt)x.textContent=txt;card.append(x);return x};
+  if(i<0){cria('h3','','Você respondeu as '+QUIZ.length+' perguntas!');cria('p','qz-aviso',certas.length+' acertos.');return}
+  const topo=cria('div','qz-topo');topo.innerHTML='<span></span><span></span>';
+  topo.children[0].textContent='Rodada '+(Math.floor(n/6)+1)+' · '+(n%6+1)+' de 6';
+  topo.children[1].textContent=certas.length+' acerto(s)';
+  cria('div','qz-barra').innerHTML='<i style="width:'+(n%6)/6*100+'%"></i>';
+  cria('h3','',QUIZ[i][0]);
+  const botoes=QUIZ[i][1].map((t,j)=>{const b=cria('button','sec',t);b.type='button';b.onclick=()=>{
+    const acertou=j===QUIZ[i][2];
+    botoes.forEach(o=>o.disabled=true);
+    botoes[QUIZ[i][2]].classList.add('certa');if(!acertou)b.classList.add('errada');
+    aviso.textContent=acertou?'Acertou! +15 XP':'Errou. A resposta certa está em verde.';
+    if(acertou)user.quiz=[...certas,i];else user.quizErr=[...erradas,i];
+    save();
+    espera=setTimeout(render,acertou?1100:2200);
+  };return b});
+  const aviso=cria('p','qz-aviso');aviso.setAttribute('role','status');
+};
+if(user)render();
+})();
+</script>
 </body>
 </html>
