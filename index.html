@@ -2145,5 +2145,16 @@ alvos.forEach(a=>{a.classList.add('rv-item','rv');entra.observe(a);sai.observe(a
 @keyframes ent-moeda{0%{transform:translateY(0);opacity:0}20%{opacity:1}75%{transform:translateY(58px) scaleX(.4);opacity:1}100%{transform:translateY(68px) scaleX(.4);opacity:0}}
 @media (prefers-reduced-motion:reduce){.ent-cena i{animation:none;top:20px}}
 </style>
+<!-- app mais solto no computador -->
+<style>
+@media (min-width:900px){
+html body:has(#app:not([hidden])) main{max-width:1180px;padding-inline:40px}
+html body #app:not([hidden]){column-count:2;column-gap:28px}
+html body #app>:not(section){column-span:all}
+html body #app>section{break-inside:avoid;margin:0 0 28px;padding:32px}
+html body #app>h3.grupo{margin:20px 0 16px}
+html body #app>.hero{margin-bottom:36px}
+}
+</style>
 </body>
 </html>
