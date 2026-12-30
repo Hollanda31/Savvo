@@ -635,6 +635,9 @@ react/cjs/react-jsx-runtime.production.js:
 <button type="button" id="csalva">Salvar imagem</button><p id="cmsg" role="status"></p></section>
 <section id="sAno"><h2>Relatório anual</h2><div id="ano"></div></section>
   <section id="sConf"><h2>Geral</h2><label>Moeda padrão<select id="cmoeda"><option value="BRL">Real (R$)</option><option value="USD">Dólar (US$)</option><option value="EUR">Euro (€)</option></select></label><p>Muda só o símbolo exibido. Os valores não são convertidos.</p></section>
+  <section id="sSeg"><h2>Senha e acesso</h2>
+<form id="fsenha"><input id="sa" type="password" placeholder="Senha atual" aria-label="Senha atual" autocomplete="current-password" required><input id="sn1" type="password" placeholder="Nova senha (8 ou mais caracteres)" aria-label="Nova senha" autocomplete="new-password" minlength="8" required><input id="sn2" type="password" placeholder="Repita a nova senha" aria-label="Repita a nova senha" autocomplete="new-password" minlength="8" required><button>Alterar senha</button></form>
+<p id="smsg" role="status"></p><div id="s2fa"></div></section>
   <section id="sPriv"><h2>Conta e privacidade</h2>
 <details><summary>Política de privacidade</summary><p>Guardamos o que você anota e seu perfil neste aparelho. Entrando com Google ou e-mail, esses dados também vão para um banco de dados na nuvem (Neon). O site é hospedado na Vercel, que conta visitas sem usar seu nome. Não vendemos dados nem mostramos anúncios. Você pode apagar seus dados abaixo. Se tiver menos de 18 anos, use com o conhecimento de um responsável.</p></details>
 <div id="confirma-email"><button type="button" class="sec" id="cenvia">Confirmar meu e-mail</button><div id="cpasso" hidden><input id="ccod" inputmode="numeric" autocomplete="one-time-code" placeholder="Código recebido" aria-label="Código recebido"><button type="button" id="cok">Confirmar</button></div></div>
@@ -1442,12 +1445,12 @@ addEventListener("online",async()=>{if(ehNuvem()){await sincronizar(nuvem);rende
 setTimeout(()=>{if(!user&&!navigator.onLine&&db.ultima&&db[db.ultima]){nuvem=db.ultima;entrar(db.ultima)}});
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("/sw.js").catch(e=>console.error(e));
 const secs=$("app").querySelectorAll("section");
-const PAGINAS=[["Visão geral",[13]],["Transações",[1,0,10]],["Planejamento",[4,3,5,6,7]],["Relatórios",[9,2,12]],["Conta",[]],["Ajustes",[]],["Mais",[11]]];
+const PAGINAS=[["Visão geral",[13]],["Transações",[1,0,10]],["Planejamento",[4,3,5,6,7]],["Relatórios",[9,2,12]],["Conta",[]],["Segurança e privacidade",[]],["Ajustes",[]],["Mais",[11]]];
 const pos=id=>Array.from(secs).indexOf($(id));
-[[0,"sIntel"],[1,"sHist"],[2,"sPotes"],[3,"sAno"],[4,"sPerfil"],[4,"sPriv"],[5,"sConf"],[6,"sJogo"]].forEach(([p,id])=>PAGINAS[p][1].push(pos(id)));
+[[0,"sIntel"],[1,"sHist"],[2,"sPotes"],[3,"sAno"],[4,"sPerfil"],[5,"sSeg"],[5,"sPriv"],[6,"sConf"],[7,"sJogo"]].forEach(([p,id])=>PAGINAS[p][1].push(pos(id)));
 perfilBtn.onclick=()=>{ir(4);preenche()};
 $("navtopo").addEventListener("click",()=>{if(paginaAtual===4)preenche()});
-["sCard","sQuiz","sResp"].forEach(id=>PAGINAS[6][1].push(pos(id)));
+["sCard","sQuiz","sResp"].forEach(id=>PAGINAS[7][1].push(pos(id)));
 function fechar(){$("navtopo").hidden=true;$("abrir").setAttribute("aria-expanded","false")}
 function pintaAno(){
   const d=$("ano"),a=new Date().getFullYear(),soma=(l,m)=>(l||[]).filter(x=>{const t=new Date(x.t);return t.getFullYear()===a&&t.getMonth()===m}).reduce((s,x)=>s+x.v,0);
@@ -1461,7 +1464,7 @@ function ir(i){
   secs.forEach((s,j)=>s.hidden=!PAGINAS[i][1].includes(j));if(i===3)pintaAno();
   $("titulo").textContent=PAGINAS[i][0];$("navtopo").querySelectorAll("button:not(#gavbtn)").forEach((b,j)=>b.classList.toggle("ativo",j===i));fechar();window.scrollTo(0,0);
 }
-PAGINAS.forEach((p,i)=>{const b=document.createElement("button");b.className="sec";const icones=["M4 11l8-7 8 7v9H4z","M3 7h18v11H3zM3 11h18","M5 21V4h13l-3 4 3 4H5","M5 8h14l-1 12H6zM9 8a3 3 0 016 0","M5 20V10M12 20V4M19 20v-7","M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0","M4 7h16M4 17h16M9 4v6M15 14v6","M5 12h.1M12 12h.1M19 12h.1"],subs=["Resumo e gráficos","Entradas, gastos e histórico","Metas e compras futuras","Mês, ano e exportação","Perfil e segurança","Preferências","Aprender e conquistas"];
+PAGINAS.forEach((p,i)=>{const b=document.createElement("button");b.className="sec";const icones=["M4 11l8-7 8 7v9H4z","M3 7h18v11H3zM3 11h18","M5 21V4h13l-3 4 3 4H5","M5 8h14l-1 12H6zM9 8a3 3 0 016 0","M5 20V10M12 20V4M19 20v-7","M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0","M6 11h12v10H6zM9 11V7a3 3 0 016 0v4","M4 7h16M4 17h16M9 4v6M15 14v6","M5 12h.1M12 12h.1M19 12h.1"],subs=["Resumo e gráficos","Entradas, gastos e histórico","Metas e compras futuras","Mês, ano e exportação","Perfil","Senha e privacidade","Preferências","Aprender e conquistas"];
   b.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icones[i]+'"/></svg><span><b>'+p[0]+'</b><small>'+subs[i]+'</small></span>';b.onclick=()=>ir(i);$("navtopo").append(b)});
 $("abrir").onclick=()=>{const m=$("navtopo");m.hidden=!m.hidden;$("abrir").setAttribute("aria-expanded",String(!m.hidden))};
 document.addEventListener("click",e=>{if(!$("navtopo").hidden&&!$("navtopo").contains(e.target)&&!$("abrir").contains(e.target))fechar()});
@@ -2493,6 +2496,23 @@ const z=$('zerar');if(z){const p=z.previousElementSibling,h=p?.previousElementSi
 if($('gastos'))$('gastos').style.display='none'; // o Histórico já lista, edita e exclui
 const donut=document.querySelector('#app .donut-area');
 if(donut){donut.style.display='none';donut.previousElementSibling.style.display='none'} // gráfico fica em Relatórios
+})();
+</script>
+<script>
+(()=>{
+const g=id=>document.getElementById(id),diz=t=>g('smsg').textContent=t;
+const b=[...document.querySelectorAll('#app>button')].find(x=>x.textContent.startsWith('Autenticador'));if(b)g('s2fa').append(b);
+g('sPriv').before(g('sSeg'));
+g('fsenha').onsubmit=async e=>{
+  e.preventDefault();const f=e.target,env=f.querySelector('button');
+  if(g('sn1').value!==g('sn2').value)return diz('As senhas novas não são iguais.');
+  if(!ehNuvem())return diz('Entre com sua conta de e-mail para alterar a senha.');
+  env.disabled=true;diz('Alterando…');
+  try{const r=await(await auth()).changePassword({currentPassword:g('sa').value,newPassword:g('sn1').value,revokeOtherSessions:true});
+    if(r&&r.error)throw r.error;f.reset();diz('Senha alterada. Os outros aparelhos foram desconectados.')}
+  catch(err){console.error(err);diz('Não consegui alterar. Confira a senha atual. Contas que entram só pelo Google não têm senha no Savvo.')}
+  finally{env.disabled=false}
+};
 })();
 </script>
 <link rel="stylesheet" href="/tema.css">
