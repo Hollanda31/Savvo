@@ -2482,6 +2482,19 @@ pintaQuiz=function(){
 };
 })();
 </script>
+<script>
+// cada coisa em um só lugar
+(()=>{
+const $=id=>document.getElementById(id),conf=$('sConf'),priv=$('sPriv');
+const det=nome=>[...document.querySelectorAll('#app details')].find(d=>d.querySelector('summary')?.textContent.trim().startsWith(nome));
+const cat=det('Personalizar categorias'),mes=$('apagames');
+if(cat)conf.append(cat);if(mes)conf.append(mes);
+const z=$('zerar');if(z){const p=z.previousElementSibling,h=p?.previousElementSibling;priv.append(...[h,p,z].filter(Boolean))}
+if($('gastos'))$('gastos').style.display='none'; // o Histórico já lista, edita e exclui
+const donut=document.querySelector('#app .donut-area');
+if(donut){donut.style.display='none';donut.previousElementSibling.style.display='none'} // gráfico fica em Relatórios
+})();
+</script>
 <link rel="stylesheet" href="/tema.css">
 </body>
 </html>
