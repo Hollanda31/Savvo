@@ -2440,6 +2440,48 @@ react/cjs/react-jsx-runtime.production.js:
    *)
 */
 </script>
+<script>
+(()=>{
+// formato: pergunta, resposta certa, erradas, explicação
+const N=[
+["Um tênis custa R$ 240 e você guarda R$ 30 por semana. Em quantas semanas junta o valor?","8","6","10","240 dividido por 30 é 8."],
+["Qual destes é um gasto fixo?","Mensalidade do streaming","Lanche no passeio","Presente de aniversário","Ele se repete todo mês no mesmo valor."],
+["Uma loja anuncia 30% de desconto em uma peça de R$ 80. Quanto você paga?","R$ 56","R$ 50","R$ 24","30% de 80 é 24, e 80 menos 24 é 56."],
+["Para que serve uma reserva de emergência?","Cobrir imprevistos sem fazer dívida","Comprar em promoções","Pagar o lazer do fim de semana","Ela protege quando algo sai do plano."],
+["Se os preços sobem e o seu dinheiro fica parado, o que acontece?","Ele compra menos","Ele compra mais","Nada muda","Isso é o efeito da inflação."],
+["Um desconhecido pede o código que chegou no seu celular. O que fazer?","Não enviar e avisar um responsável","Enviar se ele disser que é do banco","Enviar só os três primeiros números","O código dá acesso à sua conta."],
+["10 parcelas de R$ 15 ou R$ 120 à vista: quanto se paga a mais parcelando?","R$ 30","R$ 15","Nada","10 vezes 15 é 150, ou seja, 30 a mais."],
+["O que são juros compostos?","Juros calculados também sobre os juros anteriores","Um desconto por pagar em dia","Uma taxa cobrada uma única vez","O valor cresce cada vez mais rápido, a favor ou contra você."],
+["Antes de uma compra por impulso, o que mais ajuda?","Esperar alguns dias","Comprar e pensar depois","Parcelar para parecer menor","O tempo mostra se a vontade continua."],
+["Você ganha R$ 150 e quer guardar 20%. Quanto separa?","R$ 30","R$ 20","R$ 50","20% de 150 é 30."],
+["O pacote de 500 g custa R$ 10 e o de 1 kg custa R$ 18. Qual sai mais barato por quilo?","O de 1 kg","O de 500 g","Os dois custam igual","No de 500 g, o quilo sai por R$ 20."],
+["O que é orçamento?","Um plano para o dinheiro que entra e sai","Um empréstimo do banco","A lista do que você já comprou","Ele é feito antes de gastar."],
+["Uma oferta promete dobrar seu dinheiro em uma semana. O mais provável é que seja","golpe","um bom investimento","uma promoção de banco","Ganho alto, rápido e garantido é sinal de fraude."],
+["Pagar só o mínimo da fatura do cartão costuma","gerar juros altos","quitar a dívida","dar desconto","O restante continua devendo, com juros."],
+["Qual objetivo está mais bem definido?","Juntar R$ 300 até junho","Guardar um pouco","Gastar menos um dia","Tem valor e prazo."]
+];
+let fila=[],pos=0,pontos=0,resp=null;
+pintaQuiz=function(){
+  const q=document.getElementById('quiz');if(!q||!user)return;q.textContent='';
+  const c=document.createElement('div');c.className='qz';q.append(c);
+  const cria=(t,cl,x)=>{const e=document.createElement(t);e.className=cl;e.textContent=x;c.append(e);return e};
+  const bot=(x,fn,cl='sec')=>{const b=cria('button',cl,x);b.type='button';b.onclick=fn;return b};
+  const feitas=new Set([...(user.quiz||[]),...(user.quizErr||[])]);
+  const faltam=N.map((_,k)=>k).filter(k=>!feitas.has(1000+k));
+  if(!fila.length){
+    if(!faltam.length)return void cria('p','','Você já respondeu todas as perguntas. Novas rodadas chegam em breve.');
+    cria('p','','Rodada de até 5 perguntas. Cada acerto vale 15 XP e você tem uma tentativa em cada uma.');
+    bot('Iniciar quiz',()=>{fila=faltam.sort(()=>Math.random()-.5).slice(0,5);pos=pontos=0;resp=null;pintaQuiz()},'');return}
+  if(pos>=fila.length){cria('h3','','Você acertou '+pontos+' de '+fila.length);bot('Concluir',()=>{fila=[];pintaQuiz()},'');return}
+  const k=fila[pos],[perg,certa,e1,e2,porque]=N[k],ops=[certa,e1,e2];
+  for(let i=0;i<k%3;i++)ops.unshift(ops.pop());
+  cria('p','qz-topo','Pergunta '+(pos+1)+' de '+fila.length);cria('h3','',perg);
+  ops.forEach(t=>{const b=bot(t,()=>{resp=t;const ok=t===certa;if(ok)pontos++;const campo=ok?'quiz':'quizErr';user[campo]=[...(user[campo]||[]),1000+k];save();render()});
+    if(resp!==null){b.disabled=true;if(t===certa)b.classList.add('certa');else if(t===resp)b.classList.add('errada')}});
+  if(resp!==null){cria('p','qz-aviso',(resp===certa?'Certo. ':'Não foi dessa vez. ')+porque);bot(pos+1<fila.length?'Próxima pergunta':'Ver resultado',()=>{pos++;resp=null;pintaQuiz()},'')}
+};
+})();
+</script>
 <link rel="stylesheet" href="/tema.css">
 </body>
 </html>
