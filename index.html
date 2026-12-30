@@ -626,14 +626,16 @@ react/cjs/react-jsx-runtime.production.js:
 <section id="sIntel"><h2>Inteligência financeira</h2><div id="intel"></div><h3>Entradas e saídas em 6 meses</h3><div id="barras"></div><p class="leg">Lilás: entradas. Claro: saídas.</p><h3>Metas e cofrinhos</h3><div id="resmetas"></div></section>
 <section id="sJogo"><h2 id="nivel"></h2><div class="bar"><i id="xpbar"></i></div><p id="xptxt"></p><div id="medalhas"></div></section>
 <section id="sPotes"><h2>Meus cofrinhos</h2><form id="fpote"><input id="pn" placeholder="Nome do cofrinho" maxlength="30" required><input id="pa" type="number" min="1" step="0.01" placeholder="Objetivo (R$)" required><button>Criar cofrinho</button></form><div id="potes"></div><p id="potemsg" role="status"></p></section>
-<section id="sHist"><h2>Histórico completo</h2><details><summary>Filtros</summary><select id="ht" aria-label="Tipo"><option value="">Todos os tipos</option><option value="g">Gastos</option><option value="e">Entradas</option><option value="gu">Cofrinhos</option></select><select id="hc" aria-label="Categoria"></select><label>De<input id="hd" type="date"></label><label>Até<input id="ha" type="date"></label><input id="hmin" type="number" placeholder="Valor mínimo"><input id="hmax" type="number" placeholder="Valor máximo"></details><p id="htot"></p><div id="hist"></div><button type="button" class="sec" id="hmais">Mostrar mais</button></section>
+<section id="sHist"><h2>Histórico completo</h2><input id="hq" type="search" placeholder="Pesquisar movimentação" aria-label="Pesquisar movimentação"><details><summary>Filtros</summary><select id="ht" aria-label="Tipo"><option value="">Todos os tipos</option><option value="g">Gastos</option><option value="e">Entradas</option><option value="gu">Cofrinhos</option></select><select id="hc" aria-label="Categoria"></select><label>De<input id="hd" type="date"></label><label>Até<input id="ha" type="date"></label><input id="hmin" type="number" placeholder="Valor mínimo"><input id="hmax" type="number" placeholder="Valor máximo"></details><p id="htot"></p><div id="hist"></div><button type="button" class="sec" id="hmais">Mostrar mais</button></section>
 <section id="sPerfil"><h2>Meu perfil</h2><div id="fotog" class="avatar"></div><label>Foto de perfil<input id="pfoto" type="file" accept="image/*"></label><label>Nome de usuário<input id="pnome" maxlength="30"></label><label>Data de nascimento<input id="pnasc" type="date"></label><p id="pidade"></p><button type="button" id="psalva">Salvar perfil</button><button type="button" class="sec" id="ptira">Remover foto</button><button type="button" class="sec" id="refaz">Refazer as perguntas</button><p id="pmsg" role="status"></p><h3>Recomeçar do zero</h3><p>Apaga gastos, entradas, metas, cofrinhos e o restante. Seu perfil é mantido. Não dá para desfazer.</p><button type="button" class="sec" id="zerar">Segure para apagar tudo</button></section>
 <section id="sQuiz"><h2>Quiz do dinheiro</h2><div id="quiz"></div></section>
 <section id="sResp"><h2>Modo responsável</h2><p>Você decide quando mostrar. O resumo leva só metas e cofrinhos, nunca seus gastos um a um.</p><button type="button" id="rshare">Compartilhar resumo com responsável</button><p id="rmsg" role="status"></p></section>
 <section id="sCard"><h2>Meu cartão Savvo</h2><p>Só conquistas, sem valores. Toque no cartão para virar.</p>
 <div id="cartao" role="button" tabindex="0" aria-pressed="false"><div class="cv-giro"><div class="cv-face cv-frente"></div><div class="cv-face cv-verso"></div></div></div>
 <button type="button" id="csalva">Salvar imagem</button><p id="cmsg" role="status"></p></section>
-<section id="sPriv"><h2>Conta e privacidade</h2>
+<section id="sAno"><h2>Relatório anual</h2><div id="ano"></div></section>
+  <section id="sConf"><h2>Geral</h2><label>Moeda padrão<select id="cmoeda"><option value="BRL">Real (R$)</option><option value="USD">Dólar (US$)</option><option value="EUR">Euro (€)</option></select></label><p>Muda só o símbolo exibido. Os valores não são convertidos.</p></section>
+  <section id="sPriv"><h2>Conta e privacidade</h2>
 <details><summary>Política de privacidade</summary><p>Guardamos o que você anota e seu perfil neste aparelho. Entrando com Google ou e-mail, esses dados também vão para um banco de dados na nuvem (Neon). O site é hospedado na Vercel, que conta visitas sem usar seu nome. Não vendemos dados nem mostramos anúncios. Você pode apagar seus dados abaixo. Se tiver menos de 18 anos, use com o conhecimento de um responsável.</p></details>
 <div id="confirma-email"><button type="button" class="sec" id="cenvia">Confirmar meu e-mail</button><div id="cpasso" hidden><input id="ccod" inputmode="numeric" autocomplete="one-time-code" placeholder="Código recebido" aria-label="Código recebido"><button type="button" id="cok">Confirmar</button></div></div>
 <label style="display:block;margin:12px 0"><input type="checkbox" id="limpasair"> Apagar deste aparelho ao sair (só contas na nuvem)</label>
@@ -644,7 +646,7 @@ react/cjs/react-jsx-runtime.production.js:
 const CATS=["Delivery e lanches","Games","Streaming e apps","Roupas e tênis","Skincare e beleza","Rolês e cinema","Transporte","Celular e internet","Compras online","Educação e cursos","Presentes","Outros","Transferência para pessoas"];
 const ESS=[6,7,9];
 const $=id=>document.getElementById(id);
-const R=n=>n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const R=n=>n.toLocaleString("pt-BR",{style:"currency",currency:localStorage.getItem("moeda")||"BRL"});
 let db={},user=null;
 var nuvem=null,enviado="",espera,fila=Promise.resolve();
 try{db=JSON.parse(localStorage.getItem("cofrin"))||{}}catch(e){}
@@ -1086,7 +1088,7 @@ function jogo(){
 }
 function histLista(){
   const t=$("ht").value,c=$("hc").value,de=$("hd").value?new Date($("hd").value+"T00:00").getTime():0,ate=$("ha").value?new Date($("ha").value+"T23:59:59").getTime():Infinity,min=+$("hmin").value||0,max=$("hmax").value===""?Infinity:+$("hmax").value;
-  return["g","e","gu"].flatMap(k=>user[k].map(x=>({k,x}))).filter(({k,x})=>(!t||t===k)&&(c===""||(k==="g"&&x.c===+c))&&x.t>=de&&x.t<=ate&&Math.abs(x.v)>=min&&Math.abs(x.v)<=max).sort((a,b)=>b.x.t-a.x.t);
+  return["g","e","gu"].flatMap(k=>user[k].map(x=>({k,x}))).filter(({k,x})=>(!t||t===k)&&(c===""||(k==="g"&&x.c===+c))&&x.t>=de&&x.t<=ate&&Math.abs(x.v)>=min&&Math.abs(x.v)<=max&&(!$("hq").value||((x.d||"")+" "+(k==="g"?CATS[x.c]:k==="e"?"entrada":"cofrinho")).toLowerCase().includes($("hq").value.trim().toLowerCase()))).sort((a,b)=>b.x.t-a.x.t);
 }
 let quantos=20;
 function pintaHist(){
@@ -1161,7 +1163,7 @@ render=function(){
   pintaHist();
 };
 $("fpote").onsubmit=e=>{e.preventDefault();const n=$("pn").value.trim();if(!n)return;user.potes.push({id:Date.now(),n,a:+$("pa").value});e.target.reset();save();render()};
-["ht","hc","hd","ha","hmin","hmax"].forEach(id=>$(id).addEventListener("input",()=>{quantos=20;pintaHist()}));
+["hq","ht","hc","hd","ha","hmin","hmax"].forEach(id=>$(id).addEventListener("input",()=>{quantos=20;pintaHist()}));
 $("hmais").onclick=()=>{quantos+=20;pintaHist()};
 function preenche(){$("pnome").value=user.nome;$("pnasc").value=user.nasc||"";idade();$("pmsg").textContent="";$("pfoto").value=""}
 function idade(){const v=$("pnasc").value;if(!v)return $("pidade").textContent="";const n=new Date(v+"T12:00"),h=new Date();let a=h.getFullYear()-n.getFullYear();if(h<new Date(h.getFullYear(),n.getMonth(),n.getDate()))a--;$("pidade").textContent=a>0&&a<120?a+" anos":""}
@@ -1440,19 +1442,26 @@ addEventListener("online",async()=>{if(ehNuvem()){await sincronizar(nuvem);rende
 setTimeout(()=>{if(!user&&!navigator.onLine&&db.ultima&&db[db.ultima]){nuvem=db.ultima;entrar(db.ultima)}});
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("/sw.js").catch(e=>console.error(e));
 const secs=$("app").querySelectorAll("section");
-const PAGINAS=[["Início",[13,9]],["Dinheiro",[0,1,2,10]],["Metas",[3,4,8]],["Compras",[5,6,7]],["Mais",[11,12]]];
+const PAGINAS=[["Visão geral",[13]],["Transações",[1,0,10]],["Planejamento",[4,3,5,6,7]],["Relatórios",[9,2,12]],["Conta",[]],["Ajustes",[]],["Mais",[11]]];
 const pos=id=>Array.from(secs).indexOf($(id));
-PAGINAS[0][1].push(pos("sIntel"));PAGINAS[2][1].push(pos("sJogo"));PAGINAS[1][1].push(pos("sHist"));PAGINAS[2][1].push(pos("sPotes"));PAGINAS[4][1].unshift(pos("sPerfil"));
-secs[PAGINAS[4][1][1]].before($("sPerfil"));
+[[0,"sIntel"],[1,"sHist"],[2,"sPotes"],[3,"sAno"],[4,"sPerfil"],[4,"sPriv"],[5,"sConf"],[6,"sJogo"]].forEach(([p,id])=>PAGINAS[p][1].push(pos(id)));
 perfilBtn.onclick=()=>{ir(4);preenche()};
 $("menu").addEventListener("click",()=>{if(paginaAtual===4)preenche()});
-PAGINAS[4][1].push(pos("sCard"),pos("sQuiz"),pos("sResp"),pos("sPriv"));
+["sCard","sQuiz","sResp"].forEach(id=>PAGINAS[6][1].push(pos(id)));
 function fechar(){$("menu").hidden=true;$("abrir").setAttribute("aria-expanded","false")}
+function pintaAno(){
+  const d=$("ano"),a=new Date().getFullYear(),soma=(l,m)=>(l||[]).filter(x=>{const t=new Date(x.t);return t.getFullYear()===a&&t.getMonth()===m}).reduce((s,x)=>s+x.v,0);
+  d.textContent="";
+  for(let m=0;m<12;m++){const e=soma(user&&user.e,m),g=soma(user&&user.g,m);if(!e&&!g)continue;const p=document.createElement("p");p.textContent=new Date(a,m).toLocaleDateString("pt-BR",{month:"long"})+": entrou "+R(e)+", saiu "+R(g)+", sobrou "+R(e-g);d.append(p)}
+  if(!d.firstChild)d.textContent="Sem lançamentos em "+a+".";
+}
+$("cmoeda").value=localStorage.getItem("moeda")||"BRL";
+$("cmoeda").onchange=e=>{localStorage.setItem("moeda",e.target.value);location.reload()};
 function ir(i){
-  secs.forEach((s,j)=>s.hidden=!PAGINAS[i][1].includes(j));
+  secs.forEach((s,j)=>s.hidden=!PAGINAS[i][1].includes(j));if(i===3)pintaAno();
   $("titulo").textContent=PAGINAS[i][0];$("menu").querySelectorAll("button:not(#gavbtn)").forEach((b,j)=>b.classList.toggle("ativo",j===i));fechar();window.scrollTo(0,0);
 }
-PAGINAS.forEach((p,i)=>{const b=document.createElement("button");b.className="sec";const icones=["M4 11l8-7 8 7v9H4z","M3 7h18v11H3zM3 11h18","M5 21V4h13l-3 4 3 4H5","M5 8h14l-1 12H6zM9 8a3 3 0 016 0","M5 12h.1M12 12h.1M19 12h.1"],subs=["Seu mês em um olhar","Entradas, gastos e divisões","Metas, sonho e cofrinhos","Desejos e assinaturas","Aprender e exportar"];
+PAGINAS.forEach((p,i)=>{const b=document.createElement("button");b.className="sec";const icones=["M4 11l8-7 8 7v9H4z","M3 7h18v11H3zM3 11h18","M5 21V4h13l-3 4 3 4H5","M5 8h14l-1 12H6zM9 8a3 3 0 016 0","M5 20V10M12 20V4M19 20v-7","M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0","M4 7h16M4 17h16M9 4v6M15 14v6","M5 12h.1M12 12h.1M19 12h.1"],subs=["Resumo e gráficos","Entradas, gastos e histórico","Metas e compras futuras","Mês, ano e exportação","Perfil e segurança","Preferências","Aprender e conquistas"];
   b.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icones[i]+'"/></svg><span><b>'+p[0]+'</b><small>'+subs[i]+'</small></span>';b.onclick=()=>ir(i);$("menu").append(b)});
 $("abrir").onclick=()=>{const m=$("menu");m.hidden=!m.hidden;$("abrir").setAttribute("aria-expanded",String(!m.hidden))};
 document.addEventListener("click",e=>{if(!$("menu").hidden&&!$("menu").contains(e.target)&&!$("abrir").contains(e.target))fechar()});
@@ -1740,7 +1749,7 @@ const gav=document.createElement('div');gav.id='gav';const nav=document.createEl
 function fecha(){gav.classList.remove('aberta');abre.setAttribute('aria-expanded','false')}
 function botao(texto,acao,onde=nav){const b=document.createElement('button');b.type='button';b.className='sec';b.textContent=texto;b.onclick=acao;onde.append(b)}
 function b_ativo(){return [...document.querySelectorAll('#menu button:not(#gavbtn)')].findIndex(b=>b.classList.contains('ativo'))}
-const ICONES={"Início": "M3 11l9-8 9 8v10H3z", "Dinheiro": "M2 6h20v12H2zM12 9a3 3 0 100 6 3 3 0 000-6", "Metas": "M12 3a9 9 0 100 18 9 9 0 000-18M12 8a4 4 0 100 8 4 4 0 000-8", "Compras": "M5 8h14l-1 13H6zM9 8a3 3 0 016 0", "Mais": "M5 12h.1M12 12h.1M19 12h.1", "Seu mês em um olhar": "M4 20V10M10 20V4M16 20v-7M2 20h20", "Inteligência financeira": "M9 18h6M10 22h4M12 2a7 7 0 00-4 13v3h8v-3a7 7 0 00-4-13", "Dinheiro que entrou (variado)": "M12 3v12M7 10l5 5 5-5M4 21h16", "Anotar um gasto": "M4 20l4-1L20 7l-3-3L5 16z", "Pra onde foi": "M11 4a7 7 0 100 14 7 7 0 000-14M16 16l5 5", "Histórico completo": "M12 3a9 9 0 100 18 9 9 0 000-18M12 7v5l3 2", "Estudo do primeiro mês": "M4 5h16v16H4zM4 10h16M8 3v4M16 3v4", "Meu sonho": "M12 3l3 6 6 1-4.500 4 1 7-5.500-3-5.500 3 1-7L3 10l6-1z", "Meus cofrinhos": "M4 7h16v13H4zM9 11h6M7 7V4h10v3", "Desafios de 7 dias": "M5 21V4h13l-3 4 3 4H5", "Meu nível": "M7 4h10v5a5 5 0 01-10 0zM12 14v6M8 20h8M7 6H4v2l3 2M17 6h3v2l-3 2", "Posso comprar?": "M12 3a9 9 0 100 18 9 9 0 000-18M8 12l3 3 5-6", "Lista de desejos": "M12 20L4 12a5 5 0 018-6 5 5 0 018 6z", "Assinaturas": "M4 11a8 8 0 0114-4l2 2M20 4v5h-5M20 13a8 8 0 01-14 4l-2-2M4 20v-5h5", "Resumo do mês": "M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6", "Dividir a conta": "M5 12h14M12 6h.1M12 18h.1", "Aprender": "M3 5h7l2 2 2-2h7v14h-7l-2 2-2-2H3zM12 7v14", "Exportar dados": "M12 15V3M7 8l5-5 5 5M4 14v7h16v-7", "Meu perfil": "M12 4a4 4 0 100 8 4 4 0 000-8M4 21c1-7 15-7 16 0", "Meu cartão Savvo": "M2 5h20v14H2zM2 10h20M5 15h5", "Quiz do dinheiro": "M9 9a3 3 0 115 2c-2 1-2 2-2 3M12 18h.1", "Modo responsável": "M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z", "Conta e privacidade": "M5 11h14v10H5zM8 11V7a4 4 0 018 0v4"};
+const ICONES={"Visão geral":"M3 11l9-8 9 8v10H3z","Transações":"M7 7h13l-3-3M17 17H4l3 3","Planejamento":"M5 21V4h13l-3 4 3 4H5","Relatórios":"M5 20V10M12 20V4M19 20v-7","Conta":"M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0","Ajustes":"M4 7h16M4 17h16","Início": "M3 11l9-8 9 8v10H3z", "Dinheiro": "M2 6h20v12H2zM12 9a3 3 0 100 6 3 3 0 000-6", "Metas": "M12 3a9 9 0 100 18 9 9 0 000-18M12 8a4 4 0 100 8 4 4 0 000-8", "Compras": "M5 8h14l-1 13H6zM9 8a3 3 0 016 0", "Mais": "M5 12h.1M12 12h.1M19 12h.1", "Seu mês em um olhar": "M4 20V10M10 20V4M16 20v-7M2 20h20", "Inteligência financeira": "M9 18h6M10 22h4M12 2a7 7 0 00-4 13v3h8v-3a7 7 0 00-4-13", "Dinheiro que entrou (variado)": "M12 3v12M7 10l5 5 5-5M4 21h16", "Anotar um gasto": "M4 20l4-1L20 7l-3-3L5 16z", "Pra onde foi": "M11 4a7 7 0 100 14 7 7 0 000-14M16 16l5 5", "Histórico completo": "M12 3a9 9 0 100 18 9 9 0 000-18M12 7v5l3 2", "Estudo do primeiro mês": "M4 5h16v16H4zM4 10h16M8 3v4M16 3v4", "Meu sonho": "M12 3l3 6 6 1-4.500 4 1 7-5.500-3-5.500 3 1-7L3 10l6-1z", "Meus cofrinhos": "M4 7h16v13H4zM9 11h6M7 7V4h10v3", "Desafios de 7 dias": "M5 21V4h13l-3 4 3 4H5", "Meu nível": "M7 4h10v5a5 5 0 01-10 0zM12 14v6M8 20h8M7 6H4v2l3 2M17 6h3v2l-3 2", "Posso comprar?": "M12 3a9 9 0 100 18 9 9 0 000-18M8 12l3 3 5-6", "Lista de desejos": "M12 20L4 12a5 5 0 018-6 5 5 0 018 6z", "Assinaturas": "M4 11a8 8 0 0114-4l2 2M20 4v5h-5M20 13a8 8 0 01-14 4l-2-2M4 20v-5h5", "Resumo do mês": "M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6", "Dividir a conta": "M5 12h14M12 6h.1M12 18h.1", "Aprender": "M3 5h7l2 2 2-2h7v14h-7l-2 2-2-2H3zM12 7v14", "Exportar dados": "M12 15V3M7 8l5-5 5 5M4 14v7h16v-7", "Meu perfil": "M12 4a4 4 0 100 8 4 4 0 000-8M4 21c1-7 15-7 16 0", "Meu cartão Savvo": "M2 5h20v14H2zM2 10h20M5 15h5", "Quiz do dinheiro": "M9 9a3 3 0 115 2c-2 1-2 2-2 3M12 18h.1", "Modo responsável": "M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z", "Conta e privacidade": "M5 11h14v10H5zM8 11V7a4 4 0 018 0v4"};
 const poeIcone=(el,n)=>el.insertAdjacentHTML('afterbegin','<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="'+(ICONES[n]||'M12 12h.1')+'"/></svg>');
 function monta(){
   nav.textContent='';botao('✕ Fechar',fecha);
