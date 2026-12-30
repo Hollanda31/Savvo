@@ -15,5 +15,5 @@
   --color-ring: #C9C2E3;
   --color-destructive: #ff8a8a;
 }
-:root { --success: #6ee7a8; color-scheme: dark; }
+:root, :host { --success: #6ee7a8; color-scheme: dark; }
 body { background: var(--color-background); color: var(--color-foreground); font-family: system-ui, sans-serif; }

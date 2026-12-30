@@ -76,34 +76,36 @@ async function google() {
   }
 }
 
+const noSite = document.getElementById("savvo-cartao")
+
+// Recuperar senha, conta antiga etc. continuam no formulário original do site.
+function outras() {
+  const antigo = document.getElementById("antigo")
+  if (!antigo) return location.assign("/?conta=1")
+  antigo.hidden = false
+  noSite!.style.display = "none"
+}
+
 function Tela() {
   const [novo, setNovo] = useState(false)
   const trocar = () => { criando = !novo; avisar(""); setNovo(!novo) }
   return (
-  <main className="relative flex flex-col gap-3 min-h-dvh items-center justify-center overflow-hidden p-4">
-    <div aria-hidden="true" className="absolute inset-0 flex flex-col justify-center gap-6 opacity-70 blur-2xl">
-      <div className="flex justify-center gap-6">
-        {["#5A3B8C", "#8b5cf6", "#3b1d6e"].map((c) => <div key={c} className="h-44 w-72 shrink-0 rounded-3xl" style={{ background: c }} />)}
-      </div>
-      <div className="mx-auto h-40 w-full max-w-4xl rounded-3xl bg-foreground/5" />
-      <div className="flex justify-center gap-40">
-        {["#8b5cf6", "#C9C2E3"].map((c) => <div key={c} className="h-32 w-20 rounded-2xl" style={{ background: c }} />)}
-      </div>
-    </div>
+  <main className={`relative flex w-full flex-col items-center justify-center gap-3 ${noSite ? "" : "min-h-dvh overflow-hidden p-4"}`}>
+    {!noSite && <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,#5A3B8C66,transparent_60%)]" />}
     <SplitField
       key={String(novo)}
       glass
       onPassword={onPassword}
       onCode={onCode}
       onDone={openApp}
-      onForgot={openApp}
+      onForgot={outras}
       onResend={() => void auth().then((a) => a.emailOtp.sendVerificationOtp({ email: pending.email, type: tipo() }))}
       logo={<img src="/icone.png" alt="Savvo" className="size-12 rounded-xl" />}
       footer={
         <span className="flex flex-col items-center gap-3">
           <button type="button" onClick={google} className="w-full rounded-xl border border-border px-6 py-2.5 font-medium">Continuar com Google</button>
           <button type="button" onClick={trocar} className="underline">{novo ? "Já tenho conta" : "Criar conta"}</button>
-          <a href="/?conta=1" className="text-xs">Outras opções</a>
+          <button type="button" onClick={outras} className="text-xs">Outras opções</button>
         </span>
       }
       copy={{
@@ -123,4 +125,19 @@ function Tela() {
   )
 }
 
-createRoot(document.getElementById("root")!).render(<Tela />)
+if (noSite) {
+  // Shadow DOM: o CSS do cartão não mexe no resto do site, e o do site não mexe no cartão.
+  const sombra = noSite.attachShadow({ mode: "open" })
+  const css = document.createElement("link")
+  css.rel = "stylesheet"
+  css.href = "/login.css"
+  const caixa = document.createElement("div")
+  caixa.style.cssText = "width:100%;max-width:24rem;color:#f4f6f5;text-align:left;font-family:system-ui,sans-serif;line-height:1.5"
+  // As regras @property só valem no documento, não dentro do Shadow DOM.
+  css.onload = () => {
+    const regras = Array.from(css.sheet!.cssRules).filter((r) => r.cssText.startsWith("@property"))
+    document.head.appendChild(document.createElement("style")).textContent = regras.map((r) => r.cssText).join("")
+    createRoot(caixa).render(<Tela />)
+  }
+  sombra.append(css, caixa)
+} else createRoot(document.getElementById("root")!).render(<Tela />)
