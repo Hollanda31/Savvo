@@ -4,15 +4,15 @@
 
 /* Cores do Savvo */
 @theme {
-  --color-background: #08070d;
+  --color-background: #080808;
   --color-foreground: #f4f6f5;
-  --color-card: #1b1a20;
+  --color-card: #1b1b1b;
   --color-card-foreground: #f4f6f5;
-  --color-primary: #e6e5ea;
-  --color-primary-foreground: #121118;
-  --color-muted-foreground: #C9C2E3;
-  --color-border: #3A3A52;
-  --color-ring: #C9C2E3;
+  --color-primary: #e8e8e8;
+  --color-primary-foreground: #121212;
+  --color-muted-foreground: #d2d2d2;
+  --color-border: #3c3c3c;
+  --color-ring: #d2d2d2;
   --color-destructive: #ff8a8a;
 }
 :root, :host { --success: #6ee7a8; color-scheme: dark; }

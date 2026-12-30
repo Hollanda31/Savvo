@@ -16,7 +16,25 @@ const auth = () =>
 const openApp = () => location.assign("/?conta=1")
 let pending = { email: "", password: "" }
 let criando = false
-const tipo = () => (criando ? "email-verification" : "sign-in")
+const tipo = () => "email-verification"
+const API_2FA = "https://br-holy-hall-bljvfj78-dados.compute.c-17.us-east-1.aws.neon.tech/2fa"
+
+async function dois(corpo: object) {
+  const a = await auth()
+  let token = (await a.getSession()).data?.session?.token
+  if (!token || token.split(".").length !== 3) token = (await a.token()).data?.token
+  const r = await fetch(API_2FA, { method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify(corpo) })
+  const d = await r.json()
+  if (!r.ok) throw new Error(d.erro)
+  if (d.passe) try { localStorage.setItem("savvo2fa", d.passe) } catch {}
+  return d
+}
+
+async function recuperar() {
+  const codigo = window.prompt("Digite um código de recuperação")
+  if (!codigo) return
+  try { await dois({ acao: "entrar", codigo }); openApp() } catch (e) { avisar("Não consegui entrar", e) }
+}
 
 // Mostra em que etapa o login parou, para não culpar a senha por qualquer falha.
 function avisar(etapa: string, e?: any) {
@@ -38,11 +56,12 @@ async function onPassword(login: { email: string; password: string }) {
       etapa = "O servidor recusou o e-mail ou a senha"
       const { error } = await a.signIn.email({ ...login, rememberMe: true })
       if (error && error.code !== "EMAIL_NOT_VERIFIED") throw error
-      // Encerra a sessão da senha: nesta tela, só o código abre a conta.
-      etapa = "Não consegui preparar a etapa do código"
-      if (!error) {
-        const saida = await a.signOut()
-        if (saida.error) throw saida.error
+      if (error) criando = true // e-mail ainda não confirmado: segue pelo código de e-mail
+      else {
+        etapa = "Não consegui conferir o autenticador"
+        if ((await dois({ acao: "estado" })).ativo) { pending = login; return true }
+        openApp()
+        return new Promise<boolean>(() => {})
       }
     }
     etapa = "O código não foi enviado"
@@ -58,7 +77,9 @@ async function onPassword(login: { email: string; password: string }) {
 
 async function onCode(otp: string) {
   const a = await auth()
-  if (!criando) return !(await a.signIn.emailOtp({ email: pending.email, otp })).error
+  if (!criando) {
+    try { await dois({ acao: "entrar", codigo: otp }); avisar(""); return true } catch (e) { avisar("Não consegui confirmar", e); return false }
+  }
   if ((await a.emailOtp.verifyEmail({ email: pending.email, otp })).error) return false
   const { data } = await a.getSession()
   return !!data?.user || !(await a.signIn.email(pending)).error
@@ -92,18 +113,19 @@ function Tela() {
     if (antigo) antigo.hidden = true
   }, [])
   const [novo, setNovo] = useState(false)
-  const trocar = () => { criando = !novo; avisar(""); setNovo(!novo) }
+  const [porEmail, setPorEmail] = useState(false)
+  const trocar = () => { criando = !novo; setPorEmail(!novo); avisar(""); setNovo(!novo) }
   return (
   <main className={`relative flex w-full flex-col items-center justify-center gap-3 ${noSite ? "" : "min-h-dvh overflow-hidden p-4"}`}>
-    {!noSite && <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,#5A3B8C66,transparent_60%)]" />}
+    {!noSite && <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,#47474766,transparent_60%)]" />}
     <SplitField
       key={String(novo)}
       glass
-      onPassword={onPassword}
+      onPassword={async (l) => { criando = novo; const certo = await onPassword(l); setPorEmail(criando); return certo }}
       onCode={onCode}
       onDone={openApp}
       onForgot={outras}
-      onResend={() => void auth().then((a) => a.emailOtp.sendVerificationOtp({ email: pending.email, type: tipo() }))}
+      onResend={() => porEmail ? void auth().then((a) => a.emailOtp.sendVerificationOtp({ email: pending.email, type: tipo() })) : void recuperar()}
       logo={noSite ? undefined : <img src="/icone.png" alt="Savvo" className="size-12 rounded-xl" />}
       footer={
         <span className="flex flex-col items-center gap-3">
@@ -117,8 +139,9 @@ function Tela() {
         forgot: "Esqueceu a senha?", submit: novo ? "Criar conta" : "Entrar", checking: "Conferindo",
         missingEmail: "Digite seu e-mail.", missingPassword: "Digite sua senha.",
         wrongPassword: "Não consegui entrar.",
-        codeTitle: "Confirme seu e-mail", codeDescription: "Digite o código enviado para seu e-mail.",
-        code: "Código", resend: "Reenviar código", resent: "Código enviado", verify: "Confirmar",
+        codeTitle: porEmail ? "Confirme seu e-mail" : "Código do autenticador",
+        codeDescription: porEmail ? "Digite o código enviado para seu e-mail." : "Abra o aplicativo e digite o código do Savvo.",
+        code: "Código", resend: porEmail ? "Reenviar código" : "Perdi o celular", resent: porEmail ? "Código enviado" : "Perdi o celular", verify: "Confirmar",
         verifying: "Conferindo", incomplete: "Digite o código completo.",
         wrongCode: "Código incorreto. Tente de novo.", accepted: "Código aceito.",
         verified: "Confirmado", opening: "Entrando", back: "Voltar para a senha",
