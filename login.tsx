@@ -47,6 +47,7 @@ async function onPassword(login: { email: string; password: string }) {
   avisar("")
   let etapa = "Não consegui carregar o sistema de login"
   try {
+    localStorage.removeItem("savvo2fa")
     const a = await auth()
     if (criando) {
       etapa = "Não consegui criar a conta"
@@ -89,7 +90,7 @@ async function google() {
   avisar("")
   try {
     const a = await auth()
-    try { sessionStorage.setItem("savvo_google", "1") } catch {}
+    try { localStorage.removeItem("savvo2fa"); sessionStorage.setItem("savvo_google", "1") } catch {}
     const { error } = await a.signIn.social({ provider: "google", callbackURL: location.origin + "/", errorCallbackURL: location.origin + "/?conta=1&erro_login=1" })
     if (error) throw error
   } catch (e) {
