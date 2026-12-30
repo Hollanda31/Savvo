@@ -1464,7 +1464,10 @@ segurar($("zerar"),()=>{
   delete db["copia_"+k];
   entrar(k);ir(4);preenche();$("pmsg").textContent="Tudo apagado. Seu perfil foi mantido.";
 });
-if(db.lembrar&&db[db.lembrar])entrar(db.lembrar);else retomarGoogle();
+if(db.lembrar&&db[db.lembrar])entrar(db.lembrar);else retomarGoogle().then(()=>{
+  const q=new URLSearchParams(location.search);
+  if(!user&&location.protocol.startsWith("http")&&navigator.onLine&&!q.has("conta")&&!q.has("erro_login"))location.replace("/login.html");
+});
 </script>
 <script>
 // Cadastro e login por telefone (Firebase). Contas usam a chave "t_+55..."

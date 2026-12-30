@@ -12,7 +12,7 @@ const auth = () =>
   }))
 
 // O index.html já retoma a sessão e abre a conta.
-const openApp = () => location.assign("/")
+const openApp = () => location.assign("/?conta=1")
 let pending = { email: "", password: "" }
 
 async function onPassword(login: { email: string; password: string }) {
@@ -33,7 +33,16 @@ async function onCode(otp: string) {
 }
 
 createRoot(document.getElementById("root")!).render(
-  <main className="flex min-h-dvh items-center justify-center p-4">
+  <main className="relative flex min-h-dvh items-center justify-center overflow-hidden p-4">
+    <div aria-hidden="true" className="absolute inset-0 flex flex-col justify-center gap-6 opacity-70 blur-2xl">
+      <div className="flex justify-center gap-6">
+        {["#5A3B8C", "#8b5cf6", "#3b1d6e"].map((c) => <div key={c} className="h-44 w-72 shrink-0 rounded-3xl" style={{ background: c }} />)}
+      </div>
+      <div className="mx-auto h-40 w-full max-w-4xl rounded-3xl bg-foreground/5" />
+      <div className="flex justify-center gap-40">
+        {["#8b5cf6", "#C9C2E3"].map((c) => <div key={c} className="h-32 w-20 rounded-2xl" style={{ background: c }} />)}
+      </div>
+    </div>
     <SplitField
       glass
       onPassword={onPassword}
@@ -42,7 +51,7 @@ createRoot(document.getElementById("root")!).render(
       onForgot={openApp}
       onResend={() => void auth().then((a) => a.emailOtp.sendVerificationOtp({ email: pending.email, type: "sign-in" }))}
       logo={<img src="/icone.png" alt="Savvo" className="size-12 rounded-xl" />}
-      footer={<a href="/" className="underline">Criar conta ou entrar com Google</a>}
+      footer={<a href="/?conta=1" className="underline">Criar conta ou entrar com Google</a>}
       copy={{
         title: "Acesse sua conta", description: "Entre com seu e-mail.", email: "E-mail", password: "Senha",
         forgot: "Esqueceu a senha?", submit: "Entrar", checking: "Conferindo",
