@@ -1232,9 +1232,9 @@ async function sincronizar(k){
   try{
     let r=await chamar(undefined,k);if(!r.ok)throw r.status;
     const s=await r.json(),c=db[k];
-    if(s.versao===0||(c.sujo&&c.v===s.versao)){c.v=s.versao;return await enviar_(k)}
-    trocarDados(k,s.dados);c.v=s.versao;c.sujo=false;enviado=carga(k);gravar();
-  }catch(e){console.error(e)}
+    if(s.versao===0||(c.sujo&&c.v===s.versao)){c.v=s.versao;await enviar_(k);return true}
+    trocarDados(k,s.dados);c.v=s.versao;c.sujo=false;enviado=carga(k);gravar();return true;
+  }catch(e){console.error(e);return false}
 }
 async function enviar_(k){
   const c=db[k],s=carga(k);
@@ -1258,7 +1258,7 @@ async function abrirConta(u,senha){
     try{await (await auth()).signOut()}catch(e){console.error(e)}
     aviso("Há dados antigos com este e-mail neste aparelho. Use Entrar com conta antiga.");return}
   db[k]=c||{nome:u.name||n.split("@")[0],renda:0,g:[],metas:null,sn:"",sv:0};
-  db.lembrar=null;db.ultima=k;$("s").value=s2.value="";aviso("Carregando seus dados…");enviado="";await sincronizar(k);nuvem=k;aviso("");entrar(k);
+  db.lembrar=null;db.ultima=k;$("s").value=s2.value="";aviso("Carregando seus dados…");enviado="";if(!await sincronizar(k)&&navigator.onLine)return aviso("Não consegui conferir sua conta. Recarregue a página.");nuvem=k;aviso("");entrar(k);
 }
 async function porEmail(){
   const email=$("u").value.trim().toLowerCase(),senha=$("s").value;
@@ -1498,7 +1498,7 @@ $("ftn").onsubmit=async e=>{
 async function abrirTelefone(u){
   const k="t_"+u.phoneNumber;
   db[k]=db[k]||{nome:"Você",renda:0,g:[],metas:null,sn:"",sv:0};
-  db.lembrar=null;db.ultima=k;aviso("Carregando seus dados…");enviado="";await sincronizar(k);nuvem=k;aviso("");fechaTel();entrar(k);$("confirma-email").hidden=true;
+  db.lembrar=null;db.ultima=k;aviso("Carregando seus dados…");enviado="";if(!await sincronizar(k)&&navigator.onLine)return aviso("Não consegui conferir sua conta. Recarregue a página.");nuvem=k;aviso("");fechaTel();entrar(k);$("confirma-email").hidden=true;
 }
 $("ftc").onsubmit=async e=>{
   e.preventDefault();if(!confirmacao)return;
@@ -2290,7 +2290,7 @@ async function dois(corpo,t){
   const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.erro||"Não consegui falar com o servidor.");
   if(d.passe)passe.gravar(d.passe);return d}
 // card de aviso: deu certo ou não
-function aviso(deu,texto){
+function avisoCard(deu,texto){
   document.getElementById("aviso2fa")?.remove();
   const c=document.createElement("div");c.id="aviso2fa";c.setAttribute("role",deu?"status":"alert");
   c.style.cssText="position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:360px;margin:0 auto;z-index:2000;padding:14px 16px;border-radius:14px;color:#fff;text-align:center;box-shadow:0 8px 30px #0008;background:"+(deu?"#15803d":"#b91c1c");
@@ -2305,22 +2305,22 @@ function pedir2fa(t){
   return pedindo||=new Promise((fim,falha)=>{
     const f=caixa2fa('<h2>Código do autenticador</h2><p>Digite o código do aplicativo ou um código de recuperação.</p>'+campo+'<button data-ok>Confirmar</button><button type="button" class="sec" data-sair>Sair</button>');
     const q=s=>f.querySelector(s);q("[data-c]").focus();
-    q("[data-ok]").onclick=async()=>{try{await dois({acao:"entrar",codigo:q("[data-c]").value},t);f.remove();pedindo=null;aviso(true,"Código correto. Acesso liberado.");fim()}catch(e){aviso(false,e.message)}};
+    q("[data-ok]").onclick=async()=>{try{await dois({acao:"entrar",codigo:q("[data-c]").value},t);f.remove();pedindo=null;avisoCard(true,"Código correto. Acesso liberado.");fim()}catch(e){avisoCard(false,e.message)}};
     q("[data-sair]").onclick=async()=>{try{await (await auth()).signOut()}catch(e){console.error(e)}location.reload()};
   })}
 async function ativar2fa(){
   const f=caixa2fa('<h2>Autenticador</h2><div data-meio><p>Carregando…</p></div><button type="button" class="sec" data-fechar>Fechar</button>');
-  const q=s=>f.querySelector(s),meio=q("[data-meio]"),erro=e=>aviso(false,e.message);
+  const q=s=>f.querySelector(s),meio=q("[data-meio]"),erro=e=>avisoCard(false,e.message);
   q("[data-fechar]").onclick=()=>f.remove();
   try{
     if((await dois({acao:"estado"})).ativo){
       meio.innerHTML='<p>O autenticador está ativado. Para desativar, digite um código.</p>'+campo+'<button data-ok>Desativar</button>';
-      q("[data-ok]").onclick=async()=>{try{await dois({acao:"desativar",codigo:q("[data-c]").value});f.remove();aviso(true,"Autenticador desativado.")}catch(e){erro(e)}};return}
+      q("[data-ok]").onclick=async()=>{try{await dois({acao:"desativar",codigo:q("[data-c]").value});f.remove();avisoCard(true,"Autenticador desativado.")}catch(e){erro(e)}};return}
     const{segredo}=await dois({acao:"criar"});if(!segredo)throw new Error("Publique a função nova na Neon primeiro.");
     const uri="otpauth://totp/Savvo?secret="+segredo+"&issuer=Savvo";
     meio.innerHTML='<p>Leia o QR Code no seu autenticador. No celular, toque em <a href="'+uri+'">abrir o aplicativo</a>.</p><img alt="QR Code do autenticador" width="200" height="200" hidden><p style="word-break:break-all">Chave: '+segredo+'</p>'+campo+'<button data-ok>Ativar</button>';
     import("https://cdn.jsdelivr.net/npm/qrcode@1.5.4/+esm").then(async m=>{const i=q("img");i.src=await (m.default||m).toDataURL(uri,{width:200,margin:2});i.hidden=false}).catch(console.error);
-    q("[data-ok]").onclick=async()=>{try{const{codigos}=await dois({acao:"ativar",codigo:q("[data-c]").value});aviso(true,"Deu certo! Autenticador ativado.");
+    q("[data-ok]").onclick=async()=>{try{const{codigos}=await dois({acao:"ativar",codigo:q("[data-c]").value});avisoCard(true,"Deu certo! Autenticador ativado.");
       meio.innerHTML='<p><b>Ativado.</b> Guarde estes códigos de recuperação. Cada um vale uma vez e eles não aparecem de novo.</p><p style="font-family:monospace;line-height:2">'+codigos.join("<br>")+'</p>'}catch(e){erro(e)}};
   }catch(e){meio.innerHTML="";erro(e)}
 }
