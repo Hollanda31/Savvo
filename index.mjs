@@ -53,7 +53,7 @@ if(!l||!["ativar","entrar","desativar"].includes(d.acao))return[{erro:"invalido"
 // conta a tentativa antes de conferir: 5 erros bloqueiam por 5 minutos
 const agora=Date.now();
 if(Number(l.bloqueio)>agora)return[{erro:"Muitas tentativas. Espere 5 minutos."},429];
-const[t]=await sql("update savvo_totp set falhas=falhas+1,bloqueio=case when falhas>=4 then $2 else 0 end where user_id=$1 and bloqueio<=$3 returning falhas",[id,agora+3e5,agora]);
+const[t]=await sql("update savvo_totp set falhas=falhas+1,bloqueio=case when falhas>=4 then $2::bigint else 0 end where user_id=$1 and bloqueio<=$3 returning falhas",[id,agora+3e5,agora]);
 if(!t)return[{erro:"Muitas tentativas. Espere 5 minutos."},429];
 const codigo=String(d.codigo||"").replace(/\s|-/g,""),passo=Math.floor(agora/3e4);
 let certo=false;
@@ -106,5 +106,5 @@ let d;try{d=JSON.parse(t)}catch{}
 if(!d?.dados||typeof d.dados!=="object"||!Number.isInteger(d.versao))return j({erro:"invalido"},400);
 const[l]=await sql("insert into savvo_dados(user_id,dados)values($1,$2)on conflict(user_id)do update set dados=$2,versao=savvo_dados.versao+1,atualizado_em=now() where savvo_dados.versao=$3 returning versao",[id,JSON.stringify(d.dados),d.versao]);
 return l?j(l):j({erro:"conflito"},409)
-}catch(e){console.error(e.message);return j({erro:"servidor"},500)}
+}catch(e){console.error(e.message);return j({erro:"Algo deu errado no servidor. Tente de novo."},500)}
 }};

@@ -2289,6 +2289,12 @@ async function dois(corpo,t){
   const r=await fetch(API.replace(/\/dados$/,"/2fa"),{method:"POST",headers:{Authorization:"Bearer "+(t||await tokenAtual()),"Content-Type":"application/json"},body:JSON.stringify(corpo)});
   const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.erro||"Não consegui falar com o servidor.");
   if(d.passe)passe.gravar(d.passe);return d}
+// card de aviso: deu certo ou não
+function aviso(deu,texto){
+  document.getElementById("aviso2fa")?.remove();
+  const c=document.createElement("div");c.id="aviso2fa";c.setAttribute("role",deu?"status":"alert");
+  c.style.cssText="position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:360px;margin:0 auto;z-index:2000;padding:14px 16px;border-radius:14px;color:#fff;text-align:center;box-shadow:0 8px 30px #0008;background:"+(deu?"#15803d":"#b91c1c");
+  c.textContent=(deu?"✅ ":"❌ ")+texto;document.body.append(c);setTimeout(()=>c.remove(),6000)}
 function caixa2fa(html){
   const f=document.createElement("div");f.setAttribute("role","dialog");f.setAttribute("aria-modal","true");
   f.style.cssText="position:fixed;inset:0;z-index:1000;overflow:auto;background:#070707f2;color:#fff;padding:24px 16px;text-align:center";
@@ -2299,22 +2305,22 @@ function pedir2fa(t){
   return pedindo||=new Promise((fim,falha)=>{
     const f=caixa2fa('<h2>Código do autenticador</h2><p>Digite o código do aplicativo ou um código de recuperação.</p>'+campo+'<button data-ok>Confirmar</button><button type="button" class="sec" data-sair>Sair</button>');
     const q=s=>f.querySelector(s);q("[data-c]").focus();
-    q("[data-ok]").onclick=async()=>{try{await dois({acao:"entrar",codigo:q("[data-c]").value},t);f.remove();pedindo=null;fim()}catch(e){q("[data-erro]").textContent=e.message}};
+    q("[data-ok]").onclick=async()=>{try{await dois({acao:"entrar",codigo:q("[data-c]").value},t);f.remove();pedindo=null;aviso(true,"Código correto. Acesso liberado.");fim()}catch(e){aviso(false,e.message)}};
     q("[data-sair]").onclick=async()=>{try{await (await auth()).signOut()}catch(e){console.error(e)}location.reload()};
   })}
 async function ativar2fa(){
   const f=caixa2fa('<h2>Autenticador</h2><div data-meio><p>Carregando…</p></div><button type="button" class="sec" data-fechar>Fechar</button>');
-  const q=s=>f.querySelector(s),meio=q("[data-meio]"),erro=e=>q("[data-erro]").textContent=e.message;
+  const q=s=>f.querySelector(s),meio=q("[data-meio]"),erro=e=>aviso(false,e.message);
   q("[data-fechar]").onclick=()=>f.remove();
   try{
     if((await dois({acao:"estado"})).ativo){
       meio.innerHTML='<p>O autenticador está ativado. Para desativar, digite um código.</p>'+campo+'<button data-ok>Desativar</button>';
-      q("[data-ok]").onclick=async()=>{try{await dois({acao:"desativar",codigo:q("[data-c]").value});f.remove()}catch(e){erro(e)}};return}
+      q("[data-ok]").onclick=async()=>{try{await dois({acao:"desativar",codigo:q("[data-c]").value});f.remove();aviso(true,"Autenticador desativado.")}catch(e){erro(e)}};return}
     const{segredo}=await dois({acao:"criar"});if(!segredo)throw new Error("Publique a função nova na Neon primeiro.");
     const uri="otpauth://totp/Savvo?secret="+segredo+"&issuer=Savvo";
     meio.innerHTML='<p>Leia o QR Code no seu autenticador. No celular, toque em <a href="'+uri+'">abrir o aplicativo</a>.</p><img alt="QR Code do autenticador" width="200" height="200" hidden><p style="word-break:break-all">Chave: '+segredo+'</p>'+campo+'<button data-ok>Ativar</button>';
     import("https://cdn.jsdelivr.net/npm/qrcode@1.5.4/+esm").then(async m=>{const i=q("img");i.src=await (m.default||m).toDataURL(uri,{width:200,margin:2});i.hidden=false}).catch(console.error);
-    q("[data-ok]").onclick=async()=>{try{const{codigos}=await dois({acao:"ativar",codigo:q("[data-c]").value});q("[data-erro]").textContent="";
+    q("[data-ok]").onclick=async()=>{try{const{codigos}=await dois({acao:"ativar",codigo:q("[data-c]").value});aviso(true,"Deu certo! Autenticador ativado.");
       meio.innerHTML='<p><b>Ativado.</b> Guarde estes códigos de recuperação. Cada um vale uma vez e eles não aparecem de novo.</p><p style="font-family:monospace;line-height:2">'+codigos.join("<br>")+'</p>'}catch(e){erro(e)}};
   }catch(e){meio.innerHTML="";erro(e)}
 }
