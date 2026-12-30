@@ -2,7 +2,7 @@
   "name": "savvo",
   "private": true,
   "scripts": {
-    "silk": "esbuild src/main.jsx --bundle --minify --jsx=automatic --define:process.env.NODE_ENV=\\\"production\\\" --outfile=silk.js",
+    "silk": "esbuild main.jsx --bundle --minify --jsx=automatic --define:process.env.NODE_ENV=\\\"production\\\" --outfile=silk.js",
     "login:js": "esbuild login.tsx --bundle --minify --jsx=automatic --define:process.env.NODE_ENV=\\\"production\\\" --outfile=login.js",
     "login:css": "tailwindcss -i globals.css -o login.css --minify",
     "login": "npm run login:js && npm run login:css",
