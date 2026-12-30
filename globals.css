@@ -17,4 +17,4 @@
 }
 :root, :host { --success: #6ee7a8; color-scheme: dark; }
 body { background: var(--color-background); color: var(--color-foreground); font-family: system-ui, sans-serif; }
-/* tira o amarelo do preenchimento automático do navegador */input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus{-webkit-text-fill-color:#f4f6f5;caret-color:#f4f6f5;transition:background-color 999999s ease-out 0s,color 999999s ease-out 0s!important}input[name=code]:-webkit-autofill{-webkit-text-fill-color:transparent;caret-color:transparent}
+/* tira o amarelo do preenchimento automático do navegador */input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus{-webkit-text-fill-color:#f4f6f5;caret-color:#f4f6f5;transition:background-color 999999s ease-out 0s,color 999999s ease-out 0s!important}input[name=code]:-webkit-autofill,input[name=password]:-webkit-autofill{-webkit-text-fill-color:transparent;caret-color:transparent}
