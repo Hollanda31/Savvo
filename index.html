@@ -1464,10 +1464,15 @@ segurar($("zerar"),()=>{
   delete db["copia_"+k];
   entrar(k);ir(4);preenche();$("pmsg").textContent="Tudo apagado. Seu perfil foi mantido.";
 });
-if(db.lembrar&&db[db.lembrar])entrar(db.lembrar);else retomarGoogle().then(()=>{
+if(db.lembrar&&db[db.lembrar])entrar(db.lembrar);else{
   const q=new URLSearchParams(location.search);
-  if(!user&&location.protocol.startsWith("http")&&navigator.onLine&&!q.has("conta")&&!q.has("erro_login"))location.replace("/login.html");
-});
+  const vai=location.protocol.startsWith("http")&&navigator.onLine&&!q.has("conta")&&!q.has("erro_login");
+  let google=false;try{google=!!sessionStorage.getItem("savvo_google")}catch(e){}
+  const abrirLogin=()=>{carregando("Carregando…");location.replace("/login.html")};
+  // quem nunca entrou neste aparelho vai direto, sem piscar a tela antiga
+  if(vai&&!google&&!db.ultima)abrirLogin();
+  else{const fim=retomarGoogle();if(vai)carregando("Carregando…");fim.then(()=>{if(vai&&!user)abrirLogin()})}
+}
 </script>
 <script>
 // Cadastro e login por telefone (Firebase). Contas usam a chave "t_+55..."
