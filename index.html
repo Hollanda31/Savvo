@@ -711,7 +711,8 @@ function render(){
   user.gu=user.gu||[];
   const gmes=soma(user.gu.filter(g=>mes(g.t)===mes(Date.now())));
   $("saldo").textContent=R(disponivel());
-  $("resumo").textContent="disponível. Neste mês entrou "+R(renda)+" e você gastou "+R(total)+".";
+  const ajMes=Math.round(soma((user.ajs||[]).filter(a=>mes(a.t)===mes(Date.now())))*100)/100;
+  $("resumo").textContent="disponível. Neste mês entrou "+R(renda+Math.max(0,ajMes))+" e você gastou "+R(total+Math.max(0,-ajMes))+".";
   $("cats").textContent="";
   if(!total)$("cats").textContent="Anote seu primeiro gasto para ver o gráfico.";
   tc.map((v,i)=>[v,i]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).forEach(([v,i])=>item($("cats"),CATS[i],R(v),v/total*100));
@@ -783,7 +784,7 @@ function acao(linha,rotulo,fn){const b=document.createElement("button");b.classN
 const doMes=(l,m)=>l.filter(x=>mes(x.t)===m);
 const livreMes=()=>disponivel();
 function disponivel(){return Math.round((soma(user.e)-soma(user.g)-soma(user.gu||[])+(user.aj||0))*100)/100}
-$("ajusta").onclick=()=>{if($("real").value==="")return;user.aj=(user.aj||0)+Number($("real").value)-disponivel();$("real").value="";save();render()};
+$("ajusta").onclick=()=>{if($("real").value==="")return;const dif=Number($("real").value)-disponivel();user.aj=(user.aj||0)+dif;(user.ajs=user.ajs||[]).push({v:dif,t:Date.now()});$("real").value="";save();render()};
 let editando=null;
 const base=render;
 render=function(){
@@ -1475,7 +1476,7 @@ segurar($("zerar"),()=>{
   const k=Object.keys(db).find(x=>db[x]===user);if(!k)return;
   const manter=["perfil","h","nome","nasc","foto","sexo","v","sujo"];
   for(const x in user)if(!manter.includes(x))delete user[x];
-  Object.assign(user,{renda:0,g:[],e:[],metas:null,sn:"",sv:0});
+  Object.assign(user,{renda:0,aj:0,ajs:[],g:[],e:[],metas:null,sn:"",sv:0});
   delete db["copia_"+k];
   entrar(k);ir(4);preenche();$("pmsg").textContent="Tudo apagado. Seu perfil foi mantido.";
 });
