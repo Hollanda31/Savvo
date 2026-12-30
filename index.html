@@ -711,6 +711,8 @@ function render(){
   user.gu=user.gu||[];
   const gmes=soma(user.gu.filter(g=>mes(g.t)===mes(Date.now())));
   $("saldo").textContent=R(disponivel());
+  const semData=Math.round(((user.aj||0)-soma(user.ajs||[]))*100)/100;
+  if(semData){(user.ajs=user.ajs||[]).push({v:semData,t:Date.now()});save()}
   const ajMes=Math.round(soma((user.ajs||[]).filter(a=>mes(a.t)===mes(Date.now())))*100)/100;
   $("resumo").textContent="disponível. Neste mês entrou "+R(renda+Math.max(0,ajMes))+" e você gastou "+R(total+Math.max(0,-ajMes))+".";
   $("cats").textContent="";
