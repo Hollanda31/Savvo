@@ -18,12 +18,10 @@ let pending = { email: "", password: "" }
 async function onPassword(login: { email: string; password: string }) {
   const a = await auth()
   const { error } = await a.signIn.email({ ...login, rememberMe: true })
-  if (!error) {
-    openApp()
-    return new Promise<boolean>(() => {}) // sem código: sai da página
-  }
-  if (error.code !== "EMAIL_NOT_VERIFIED") return false
-  const sent = await a.emailOtp.sendVerificationOtp({ email: login.email, type: "email-verification" })
+  if (error && error.code !== "EMAIL_NOT_VERIFIED") return false
+  // Encerra a sessão da senha: nesta tela, só o código abre a conta.
+  if (!error && (await a.signOut()).error) return false
+  const sent = await a.emailOtp.sendVerificationOtp({ email: login.email, type: "sign-in" })
   if (sent.error) return false
   pending = login
   return true
@@ -31,11 +29,7 @@ async function onPassword(login: { email: string; password: string }) {
 
 async function onCode(otp: string) {
   const a = await auth()
-  const { error } = await a.emailOtp.verifyEmail({ email: pending.email, otp })
-  if (error) return false
-  const { data } = await a.getSession()
-  if (!data?.user) return !(await a.signIn.email(pending)).error
-  return true
+  return !(await a.signIn.emailOtp({ email: pending.email, otp })).error
 }
 
 createRoot(document.getElementById("root")!).render(
@@ -46,7 +40,7 @@ createRoot(document.getElementById("root")!).render(
       onCode={onCode}
       onDone={openApp}
       onForgot={openApp}
-      onResend={() => void auth().then((a) => a.emailOtp.sendVerificationOtp({ email: pending.email, type: "email-verification" }))}
+      onResend={() => void auth().then((a) => a.emailOtp.sendVerificationOtp({ email: pending.email, type: "sign-in" }))}
       logo={<img src="/icone.png" alt="Savvo" className="size-12 rounded-xl" />}
       footer={<a href="/" className="underline">Criar conta ou entrar com Google</a>}
       copy={{
