@@ -30,3 +30,16 @@ html body #app #sair{position:static!important}
 #app #lista .row button,#app #entradas .row button{width:auto!important;height:auto!important;padding:4px 10px!important;font-size:.8rem}
 #app .row{flex-wrap:wrap}
 #app #barras i{background:var(--acc)!important}
+/* Barra lateral */
+html body #app #navtopo,html body #app #navtopo[hidden]{position:fixed!important;top:0;bottom:0;left:0;z-index:50;width:240px;margin:0;display:flex!important;flex-direction:column;flex-wrap:nowrap;justify-content:flex-start;gap:4px;padding:calc(24px + env(safe-area-inset-top,0px)) 14px 24px;background:var(--card);border-right:1px solid var(--line);border-bottom:0;overflow-y:auto}
+html body #app #navtopo::before{content:"Savvo";font-size:1.4rem;font-weight:700;padding:0 14px 18px}
+html body #app #navtopo button{width:100%;text-align:left;justify-content:flex-start;min-height:44px;flex:0 0 auto}
+@media (min-width:900px){
+ body:has(#app:not([hidden])) main{margin:0 0 0 240px!important;max-width:1040px!important;padding:32px 32px 48px!important}
+ html body #app #abrir{display:none!important}
+}
+@media (max-width:899px){
+ html body #app #navtopo{transition:transform .2s,visibility .2s}
+ html body #app #navtopo[hidden]{transform:translateX(-100%);visibility:hidden}
+ html body #app #abrir{display:inline-block!important;width:auto!important;font-size:.9rem!important;padding:8px 14px!important;margin:0 12px 0 0!important}
+}
