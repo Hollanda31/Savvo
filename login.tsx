@@ -15,14 +15,34 @@ const auth = () =>
 const openApp = () => location.assign("/?conta=1")
 let pending = { email: "", password: "" }
 
+// Mostra em que etapa o login parou, para não culpar a senha por qualquer falha.
+function avisar(etapa: string, e?: any) {
+  console.error(etapa, e)
+  const el = document.getElementById("detalhe")
+  if (el) el.textContent = etapa ? `${etapa} (${e?.code || e?.status || e?.message || "sem detalhe"})` : ""
+}
+
 async function onPassword(login: { email: string; password: string }) {
-  const a = await auth()
-  const { error } = await a.signIn.email({ ...login, rememberMe: true })
-  if (error && error.code !== "EMAIL_NOT_VERIFIED") return false
-  // Encerra a sessão da senha: nesta tela, só o código abre a conta.
-  if (!error && (await a.signOut()).error) return false
-  const sent = await a.emailOtp.sendVerificationOtp({ email: login.email, type: "sign-in" })
-  if (sent.error) return false
+  avisar("")
+  let etapa = "Não consegui carregar o sistema de login"
+  try {
+    const a = await auth()
+    etapa = "O servidor recusou o e-mail ou a senha"
+    const { error } = await a.signIn.email({ ...login, rememberMe: true })
+    if (error && error.code !== "EMAIL_NOT_VERIFIED") throw error
+    // Encerra a sessão da senha: nesta tela, só o código abre a conta.
+    etapa = "Não consegui preparar a etapa do código"
+    if (!error) {
+      const saida = await a.signOut()
+      if (saida.error) throw saida.error
+    }
+    etapa = "A senha está certa, mas o código não foi enviado"
+    const sent = await a.emailOtp.sendVerificationOtp({ email: login.email, type: "sign-in" })
+    if (sent.error) throw sent.error
+  } catch (e) {
+    avisar(etapa, e)
+    return false
+  }
   pending = login
   return true
 }
@@ -33,7 +53,7 @@ async function onCode(otp: string) {
 }
 
 createRoot(document.getElementById("root")!).render(
-  <main className="relative flex min-h-dvh items-center justify-center overflow-hidden p-4">
+  <main className="relative flex flex-col gap-3 min-h-dvh items-center justify-center overflow-hidden p-4">
     <div aria-hidden="true" className="absolute inset-0 flex flex-col justify-center gap-6 opacity-70 blur-2xl">
       <div className="flex justify-center gap-6">
         {["#5A3B8C", "#8b5cf6", "#3b1d6e"].map((c) => <div key={c} className="h-44 w-72 shrink-0 rounded-3xl" style={{ background: c }} />)}
@@ -56,7 +76,7 @@ createRoot(document.getElementById("root")!).render(
         title: "Acesse sua conta", description: "Entre com seu e-mail.", email: "E-mail", password: "Senha",
         forgot: "Esqueceu a senha?", submit: "Entrar", checking: "Conferindo",
         missingEmail: "Digite seu e-mail.", missingPassword: "Digite sua senha.",
-        wrongPassword: "Não consegui entrar. Confira o e-mail e a senha.",
+        wrongPassword: "Não consegui entrar.",
         codeTitle: "Confirme seu e-mail", codeDescription: "Digite o código enviado para seu e-mail.",
         code: "Código", resend: "Reenviar código", resent: "Código enviado", verify: "Confirmar",
         verifying: "Conferindo", incomplete: "Digite o código completo.",
@@ -64,5 +84,6 @@ createRoot(document.getElementById("root")!).render(
         verified: "Confirmado", opening: "Entrando", back: "Voltar para a senha",
       }}
     />
+    <p id="detalhe" role="alert" className="relative max-w-sm text-center text-sm text-destructive" />
   </main>
 )
