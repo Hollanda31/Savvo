@@ -41,3 +41,16 @@ html body #app #abrir{display:flex!important;align-items:center;justify-content:
 body main{padding-top:68px!important}
 #app .grade button{display:none!important}
 
+/* Cores com significado: verde entra, vermelho sai ou estourou, amarelo perto do limite */
+:root{--verde:#3ecf8e;--vermelho:#ff6b6b;--amarelo:#f5b942}
+#app .entra,#app #numeros>:nth-child(1) :first-child{color:var(--verde)!important}
+#app .sai,#app #numeros>:nth-child(2) :first-child,html body #app #saldo.negativo{color:var(--vermelho)!important}
+html body #app .bar i{background:var(--verde)!important}
+html body #app .bar i.quase{background:var(--amarelo)!important}
+html body #app .bar i.over{background:var(--vermelho)!important}
+html body #app #xpbar{background:var(--acc)!important}
+html body #app #barras i:nth-of-type(1){background:var(--verde)!important}
+html body #app #barras i:nth-of-type(2){background:var(--vermelho)!important}
+#conhecidos{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+#conhecidos p{width:100%;margin:0}
+#app #conhecidos button{width:auto;margin:0}

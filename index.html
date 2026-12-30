@@ -842,7 +842,7 @@ const ver=document.createElement("button");ver.type="button";ver.id="ver";ver.te
 ver.onclick=()=>{const oculta=$("s").type==="password";$("s").type=oculta?"text":"password";ver.textContent=oculta?"Ocultar senha":"Mostrar senha"};
 $("s").after(ver);
 $("fl").addEventListener("submit",()=>{$("s").type="password";ver.textContent="Mostrar senha"});
-const REGRAS=[[0,/ifood|rappi|lanch|burger|mc ?donald|pizza|padaria|restaurante|acai|açaí/],[1,/steam|roblox|riot|playstation|xbox|nintendo|garena|free fire/],[2,/netflix|spotify|disney|hbo|prime video|youtube|deezer|apple\.com/],[3,/renner|riachuelo|c&a|shein|centauro|netshoes|nike|adidas/],[4,/boticario|boticário|sephora|natura|farmacia|farmácia|drogaria/],[5,/cinema|cinemark|ingresso|sympla|show/],[6,/uber|\b99\b|99app|metro|metrô|onibus|ônibus|bilhete/],[7,/vivo|claro|\btim\b|recarga|internet/],[8,/amazon|shopee|mercado ?livre|aliexpress|magalu/],[9,/escola|curso|livraria|papelaria|udemy/]];
+const REGRAS=[[0,/ifood|rappi|lanch|burger|mc ?donald|pizza|padaria|restaurante|acai|açaí/],[1,/steam|roblox|riot|playstation|xbox|nintendo|garena|free fire/],[2,/netflix|spotify|disney|hbo|prime video|youtube|deezer|apple\.com/],[3,/renner|riachuelo|c&a|shein|centauro|netshoes|nike|adidas/],[4,/boticario|boticário|sephora|natura|farmacia|farmácia|drogaria/],[5,/cinema|cinemark|ingresso|sympla|show/],[0,/uber ?eats/],[6,/gvbus|transcol|sindicato das empresas de transp|setpes|uber|\b99\b|99app|metro|metrô|onibus|ônibus|bilhete/],[7,/vivo|claro|\btim\b|recarga|internet/],[8,/amazon|shopee|mercado ?livre|aliexpress|magalu/],[9,/escola|curso|livraria|papelaria|udemy/]];
 let lidos=[];
 function generico(d){return !destino(d).split(" ").some(p=>p&&!/^(pix|transferência|transferencia|transf|enviad[oa]|recebid[oa]|pagamento|pagto|compra|débito|debito|crédito|credito|efetuad[oa]|realizad[oa]|ted|doc|via|qr|code|no|na|de|do|da|para|pelo|em|saída|saida|entrada)$/.test(p))}
 function destino(d){
@@ -2513,6 +2513,30 @@ g('fsenha').onsubmit=async e=>{
   catch(err){console.error(err);diz('Não consegui alterar. Confira a senha atual. Contas que entram só pelo Google não têm senha no Savvo.')}
   finally{env.disabled=false}
 };
+})();
+</script>
+<script>
+// cores por significado e explicação da verificação em duas etapas
+(()=>{
+const g=id=>document.getElementById(id),app=g('app');
+g('s2fa').insertAdjacentHTML('afterbegin','<h3>Verificação em duas etapas</h3><p>É uma segunda tranca na sua conta. Depois de entrar, o Savvo pede também um código de 6 números, que muda a cada 30 segundos em um aplicativo no seu celular (como Google Authenticator ou Microsoft Authenticator). Assim, quem descobrir sua senha não entra sem o seu celular.</p><p>Para ativar: instale um desses aplicativos, toque no botão abaixo e siga os passos. Guarde os códigos de recuperação em um lugar seguro: eles servem se você perder o celular.</p>');
+const marca=()=>{
+  app.querySelectorAll('#hist .row span,#entradas .row span').forEach(e=>{const t=e.textContent;
+    if(/^\+ /.test(t)||e.closest('#entradas')&&/\d,\d\d$/.test(t))e.classList.add('entra');else if(/^- /.test(t))e.classList.add('sai')});
+  const sd=g('saldo');sd.classList.toggle('negativo',/-/.test(sd.textContent));
+  app.querySelectorAll('.bar i:not(#xpbar)').forEach(b=>b.classList.toggle('quase',parseFloat(b.style.width)>=80&&!b.classList.contains('over')));
+};
+new MutationObserver(marca).observe(app,{childList:true,subtree:true,characterData:true});marca();
+})();
+</script>
+<script>
+// gastos conhecidos: já vêm com categoria e nome, só falta o valor
+(()=>{
+const g=id=>document.getElementById(id),caixa=document.createElement('div');caixa.id='conhecidos';
+caixa.innerHTML='<p>Gastos conhecidos: toque em um e digite só o valor.</p>';
+['Recarga GVBus','Uber','99'].forEach(nome=>{const b=document.createElement('button');b.type='button';b.className='sec';b.textContent=nome;
+  b.onclick=()=>{g('c').value=6;g('d').value=nome;g('v').value='';g('v').focus()};caixa.append(b)});
+g('fg').before(caixa);
 })();
 </script>
 <link rel="stylesheet" href="/tema.css">
