@@ -1344,7 +1344,7 @@ if(Object.keys(db).some(k=>k.startsWith("u_")&&db[k].h)){const b=document.create
 $("fl").before(inicio);voltar.onclick=()=>tela();
 $("sair").addEventListener("click",()=>tela());
 $("sair").addEventListener("click",async()=>{if(!location.protocol.startsWith("http"))return;
-  try{await (await auth()).signOut()}catch(e){console.error(e);$("msg").textContent="Não consegui encerrar a sessão do Google. Verifique a internet e toque em Sair de novo depois de entrar."}});
+  try{await (await auth()).signOut();location.replace("/login.html")}catch(e){console.error(e);$("msg").textContent="Não consegui encerrar a sessão do Google. Verifique a internet e toque em Sair de novo depois de entrar."}});
 tela();
 
 // gasto em um toque

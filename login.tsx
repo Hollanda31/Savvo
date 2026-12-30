@@ -1,3 +1,4 @@
+import { useState } from "react"
 import { createRoot } from "react-dom/client"
 import { SplitField } from "./components/ui/split-field"
 
@@ -14,6 +15,8 @@ const auth = () =>
 // O index.html já retoma a sessão e abre a conta.
 const openApp = () => location.assign("/?conta=1")
 let pending = { email: "", password: "" }
+let criando = false
+const tipo = () => (criando ? "email-verification" : "sign-in")
 
 // Mostra em que etapa o login parou, para não culpar a senha por qualquer falha.
 function avisar(etapa: string, e?: any) {
@@ -27,17 +30,23 @@ async function onPassword(login: { email: string; password: string }) {
   let etapa = "Não consegui carregar o sistema de login"
   try {
     const a = await auth()
-    etapa = "O servidor recusou o e-mail ou a senha"
-    const { error } = await a.signIn.email({ ...login, rememberMe: true })
-    if (error && error.code !== "EMAIL_NOT_VERIFIED") throw error
-    // Encerra a sessão da senha: nesta tela, só o código abre a conta.
-    etapa = "Não consegui preparar a etapa do código"
-    if (!error) {
-      const saida = await a.signOut()
-      if (saida.error) throw saida.error
+    if (criando) {
+      etapa = "Não consegui criar a conta"
+      const { error } = await a.signUp.email({ ...login, name: login.email.split("@")[0] })
+      if (error && !/ALREADY_EXISTS/i.test(error.code || "")) throw error
+    } else {
+      etapa = "O servidor recusou o e-mail ou a senha"
+      const { error } = await a.signIn.email({ ...login, rememberMe: true })
+      if (error && error.code !== "EMAIL_NOT_VERIFIED") throw error
+      // Encerra a sessão da senha: nesta tela, só o código abre a conta.
+      etapa = "Não consegui preparar a etapa do código"
+      if (!error) {
+        const saida = await a.signOut()
+        if (saida.error) throw saida.error
+      }
     }
-    etapa = "A senha está certa, mas o código não foi enviado"
-    const sent = await a.emailOtp.sendVerificationOtp({ email: login.email, type: "sign-in" })
+    etapa = "O código não foi enviado"
+    const sent = await a.emailOtp.sendVerificationOtp({ email: login.email, type: tipo() })
     if (sent.error) throw sent.error
   } catch (e) {
     avisar(etapa, e)
@@ -49,10 +58,28 @@ async function onPassword(login: { email: string; password: string }) {
 
 async function onCode(otp: string) {
   const a = await auth()
-  return !(await a.signIn.emailOtp({ email: pending.email, otp })).error
+  if (!criando) return !(await a.signIn.emailOtp({ email: pending.email, otp })).error
+  if ((await a.emailOtp.verifyEmail({ email: pending.email, otp })).error) return false
+  const { data } = await a.getSession()
+  return !!data?.user || !(await a.signIn.email(pending)).error
 }
 
-createRoot(document.getElementById("root")!).render(
+async function google() {
+  avisar("")
+  try {
+    const a = await auth()
+    try { sessionStorage.setItem("savvo_google", "1") } catch {}
+    const { error } = await a.signIn.social({ provider: "google", callbackURL: location.origin + "/", errorCallbackURL: location.origin + "/?conta=1&erro_login=1" })
+    if (error) throw error
+  } catch (e) {
+    avisar("Não consegui entrar com o Google", e)
+  }
+}
+
+function Tela() {
+  const [novo, setNovo] = useState(false)
+  const trocar = () => { criando = !novo; avisar(""); setNovo(!novo) }
+  return (
   <main className="relative flex flex-col gap-3 min-h-dvh items-center justify-center overflow-hidden p-4">
     <div aria-hidden="true" className="absolute inset-0 flex flex-col justify-center gap-6 opacity-70 blur-2xl">
       <div className="flex justify-center gap-6">
@@ -64,17 +91,24 @@ createRoot(document.getElementById("root")!).render(
       </div>
     </div>
     <SplitField
+      key={String(novo)}
       glass
       onPassword={onPassword}
       onCode={onCode}
       onDone={openApp}
       onForgot={openApp}
-      onResend={() => void auth().then((a) => a.emailOtp.sendVerificationOtp({ email: pending.email, type: "sign-in" }))}
+      onResend={() => void auth().then((a) => a.emailOtp.sendVerificationOtp({ email: pending.email, type: tipo() }))}
       logo={<img src="/icone.png" alt="Savvo" className="size-12 rounded-xl" />}
-      footer={<a href="/?conta=1" className="underline">Criar conta ou entrar com Google</a>}
+      footer={
+        <span className="flex flex-col items-center gap-3">
+          <button type="button" onClick={google} className="w-full rounded-xl border border-border px-6 py-2.5 font-medium">Continuar com Google</button>
+          <button type="button" onClick={trocar} className="underline">{novo ? "Já tenho conta" : "Criar conta"}</button>
+          <a href="/?conta=1" className="text-xs">Outras opções</a>
+        </span>
+      }
       copy={{
-        title: "Acesse sua conta", description: "Entre com seu e-mail.", email: "E-mail", password: "Senha",
-        forgot: "Esqueceu a senha?", submit: "Entrar", checking: "Conferindo",
+        title: novo ? "Crie sua conta" : "Acesse sua conta", description: novo ? "Cadastre seu e-mail e uma senha." : "Entre com seu e-mail.", email: "E-mail", password: "Senha",
+        forgot: "Esqueceu a senha?", submit: novo ? "Criar conta" : "Entrar", checking: "Conferindo",
         missingEmail: "Digite seu e-mail.", missingPassword: "Digite sua senha.",
         wrongPassword: "Não consegui entrar.",
         codeTitle: "Confirme seu e-mail", codeDescription: "Digite o código enviado para seu e-mail.",
@@ -86,4 +120,7 @@ createRoot(document.getElementById("root")!).render(
     />
     <p id="detalhe" role="alert" className="relative max-w-sm text-center text-sm text-destructive" />
   </main>
-)
+  )
+}
+
+createRoot(document.getElementById("root")!).render(<Tela />)
