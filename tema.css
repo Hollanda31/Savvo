@@ -13,5 +13,20 @@ main button:active{transform:none!important}
 main :focus-visible{outline:2px solid #8ea2ff!important;outline-offset:2px}
 main .bar i{background:var(--acc)}
 main .bar i.over{background:#ff6b6b}
-#menu{overflow-x:auto;scrollbar-width:none}
-#menu button{flex:0 0 auto}
+/* Navegação: abas de texto, sem ícones; quebram em linhas, nunca somem */
+#navtopo{display:flex!important;flex-wrap:wrap;justify-content:center;gap:4px;margin:0 0 20px;padding:0 0 10px;border-bottom:1px solid var(--line)}
+#navtopo h2,#navtopo svg,#navtopo small,#navtopo #gavbtn,#navtopo #marcador,#marcador{display:none!important}
+main #navtopo button{width:auto;flex:0 0 auto;margin:0;padding:8px 14px;min-height:40px;font-size:.9rem;background:transparent!important;border-color:transparent!important;color:var(--soft)!important}
+main #navtopo button::after{display:none!important}
+main #navtopo button b{font-weight:600}
+main #navtopo button.ativo{background:var(--acc)!important;color:#fff!important}
+/* Sem ícones decorativos */
+main .ic,#gav .ic,body::before,body::after{display:none!important}
+#app #sair{background:transparent!important;color:var(--ink)!important;border:1px solid var(--line)!important;width:auto}
+#app summary{background:var(--card)!important;border:1px solid var(--line)!important;border-radius:10px!important;box-shadow:none!important;padding:12px 14px}
+@media (min-width:900px){main{max-width:720px}}
+body main{padding-top:16px!important}
+html body #app #sair{position:static!important}
+#app #lista .row button,#app #entradas .row button{width:auto!important;height:auto!important;padding:4px 10px!important;font-size:.8rem}
+#app .row{flex-wrap:wrap}
+#app #barras i{background:var(--acc)!important}
